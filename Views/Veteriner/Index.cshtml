@@ -1,0 +1,21 @@
+﻿@model List<VetKlinik.Models.Veteriner>
+@{
+    ViewData["Title"] = "Veteriner Hekimlerimiz";
+}
+
+<h2 class="mb-4">Uzman Kadromuz</h2>
+
+<div class="row">
+    @foreach (var vet in Model)
+    {
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-primary">
+                <div class="card-body">
+                    <h5 class="card-title">@vet.AdSoyad</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">@vet.UzmanlikAlani</h6>
+                    <p class="card-text mt-3"><strong>Çalışma Saatleri:</strong> @vet.CalismaSaatleri</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>

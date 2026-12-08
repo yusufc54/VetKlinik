@@ -1,0 +1,13 @@
+﻿@model List<VetKlinik.Models.Hizmet>
+@{
+    ViewData["Title"] = "Hizmetlerimiz";
+}
+
+<h2 class="mb-4">Klinik Hizmetlerimiz (@Model.Count Adet)</h2>
+
+<div class="row">
+    @foreach (var hizmet in Model)
+    {
+        <partial name="_HizmetKart" model="hizmet" />
+    }
+</div>

@@ -1,0 +1,18 @@
+﻿@model VetKlinik.Models.Hizmet
+@{
+    ViewData["Title"] = Model.Ad;
+}
+
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-primary text-white">
+        <h3 class="mb-0">@Model.Ad</h3>
+    </div>
+    <div class="card-body">
+        <p class="lead">@Model.Aciklama</p>
+        <ul class="list-group list-group-flush mb-3">
+            <li class="list-group-item"><strong>İşlem Süresi:</strong> @Model.SureDakika Dakika</li>
+            <li class="list-group-item"><strong>Ücret:</strong> @Model.Ucret.ToString("0.00") TL</li>
+        </ul>
+        <a asp-controller="Hizmet" asp-action="Index" class="btn btn-secondary">← Hizmetlere Dön</a>
+    </div>
+</div>
