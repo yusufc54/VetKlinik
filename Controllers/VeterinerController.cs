@@ -16,4 +16,14 @@ public class VeterinerController : Controller
     {
         return View(_veterinerler);
     }
+
+    public IActionResult Detay(int? id)
+    {
+        if (id is null or <= 0) return NotFound();
+
+        var vet = _veterinerler.FirstOrDefault(v => v.Id == id);
+        if (vet is null) return NotFound();
+
+        return View(vet);
+    }
 }

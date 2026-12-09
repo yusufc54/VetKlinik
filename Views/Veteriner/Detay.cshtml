@@ -1,0 +1,15 @@
+﻿@model VetKlinik.Models.Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+}
+
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-success text-white">
+        <h3 class="mb-0">@Model.AdSoyad</h3>
+    </div>
+    <div class="card-body">
+        <p><strong>Uzmanlık Alanı:</strong> @Model.UzmanlikAlani</p>
+        <p><strong>Çalışma Saatleri:</strong> @Model.CalismaSaatleri</p>
+        <a asp-controller="Veteriner" asp-action="Index" class="btn btn-secondary mt-2">← Hekimlere Dön</a>
+    </div>
+</div>

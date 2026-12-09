@@ -9,11 +9,16 @@
     @foreach (var vet in Model)
     {
         <div class="col-md-4 mb-3">
-            <div class="card h-100 border-primary">
-                <div class="card-body">
-                    <h5 class="card-title">@vet.AdSoyad</h5>
+            <div class="card h-100 border-success shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title text-success">@vet.AdSoyad</h5>
                     <h6 class="card-subtitle mb-2 text-muted">@vet.UzmanlikAlani</h6>
                     <p class="card-text mt-3"><strong>Çalışma Saatleri:</strong> @vet.CalismaSaatleri</p>
+                    <div class="mt-auto">
+                        <a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@vet.Id" class="btn btn-outline-success btn-sm w-100">
+                            Hekim Detayı
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
