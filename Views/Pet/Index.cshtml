@@ -1,0 +1,28 @@
+﻿@model List<VetKlinik.Models.Pet>
+@{
+    ViewData["Title"] = "Evcil Hayvanlar";
+}
+
+<h2 class="mb-4">Kayıtlı Evcil Hayvanlar</h2>
+
+<table class="table table-striped table-bordered shadow-sm">
+    <thead class="table-dark">
+        <tr>
+            <th>Adı</th>
+            <th>Türü</th>
+            <th>Irkı</th>
+            <th>Kilosu (kg)</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var pet in Model)
+        {
+            <tr>
+                <td>@pet.Ad</td>
+                <td>@pet.Tur</td>
+                <td>@pet.Irk</td>
+                <td>@pet.Kilo</td>
+            </tr>
+        }
+    </tbody>
+</table>
