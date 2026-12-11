@@ -1,0 +1,28 @@
+﻿@model List<VetKlinik.Models.AsiKaydi>
+@{
+    ViewData["Title"] = "Aşı Takvimi";
+}
+
+<h2 class="mb-4">Evcil Hayvan Aşı Kayıtları</h2>
+
+<table class="table table-hover table-bordered shadow-sm">
+    <thead class="table-primary">
+        <tr>
+            <th>Evcil Hayvan</th>
+            <th>Aşı Adı</th>
+            <th>Yapıldığı Tarih</th>
+            <th>Sonraki Doz Tarihi</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var asi in Model)
+        {
+            <tr>
+                <td><strong>@asi.HayvanAdi</strong></td>
+                <td>@asi.AsiAdi</td>
+                <td>@asi.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                <td><span class="badge bg-warning text-dark">@asi.SonrakiDozTarihi.ToString("dd.MM.yyyy")</span></td>
+            </tr>
+        }
+    </tbody>
+</table>
