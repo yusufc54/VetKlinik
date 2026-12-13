@@ -1,0 +1,34 @@
+﻿@model List<VetKlinik.Models.Randevu>
+@{
+    ViewData["Title"] = "Randevular";
+}
+
+<h2 class="mb-4">Klinik Randevu Listesi</h2>
+
+<table class="table table-bordered table-hover shadow-sm">
+    <thead class="table-success">
+        <tr>
+            <th>Evcil Hayvan</th>
+            <th>Hizmet</th>
+            <th>Veteriner Hekim</th>
+            <th>Tarih ve Saat</th>
+            <th>Durum</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td><strong>@r.HayvanAdi</strong></td>
+                <td>@r.HizmetAdi</td>
+                <td>@r.VeterinerAdi</td>
+                <td>@r.RandevuTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>
+                    <span class="badge @(r.Durum == "Onaylandı" ? "bg-success" : "bg-warning text-dark")">
+                        @r.Durum
+                    </span>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
