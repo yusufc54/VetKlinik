@@ -14,3 +14,32 @@
         </div>
     </div>
 </div>
+<div class="row g-4 mt-2">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0 bg-light">
+            <div class="card-body">
+                <h5 class="card-title text-primary">Hasta ve Aşı Takibi</h5>
+                <p class="card-text text-muted">Kayıtlı evcil hayvanların bilgilerini ve yaklaşan aşı tarihlerini kolayca inceleyin.</p>
+                <a asp-controller="Pet" asp-action="Index" class="btn btn-sm btn-outline-primary">Hastaları Gör</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0 bg-light">
+            <div class="card-body">
+                <h5 class="card-title text-success">Randevu Yönetimi</h5>
+                <p class="card-text text-muted">Aktif klinik randevularını ve onay durumlarını anlık olarak takip edin.</p>
+                <a asp-controller="Randevu" asp-action="Index" class="btn btn-sm btn-outline-success">Randevulara Git</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0 bg-light">
+            <div class="card-body">
+                <h5 class="card-title text-dark">Çalışma Saatleri</h5>
+                <p class="card-text text-muted">Hafta içi ve Cumartesi 09:00 - 18:00 arası hizmetinizdeyiz. (@DateTime.Now.ToString("dd.MM.yyyy"))</p>
+                <a asp-controller="Asi" asp-action="Index" class="btn btn-sm btn-outline-dark">Aşı Takvimi</a>
+            </div>
+        </div>
+    </div>
+</div>
