@@ -11,8 +11,18 @@ public class RandevuController : Controller
         new() { Id = 2, HayvanAdi = "Karabaş", HizmetAdi = "Karma ve Kuduz Aşısı", VeterinerAdi = "Vet. Hek. Zeynep Kaya", RandevuTarihi = new DateTime(2026, 12, 16, 14, 30, 0), Durum = "Bekliyor" }
     ];
 
-    public IActionResult Index()
+    public IActionResult Index(string? veterinerAdi)
     {
-        return View(_randevular);
+        var liste = _randevular;
+
+        if (!string.IsNullOrWhiteSpace(veterinerAdi))
+        {
+            liste = _randevular
+                .Where(r => r.VeterinerAdi == veterinerAdi)
+                .ToList();
+        }
+
+        ViewBag.SeciliVeteriner = veterinerAdi;
+        return View(liste);
     }
 }

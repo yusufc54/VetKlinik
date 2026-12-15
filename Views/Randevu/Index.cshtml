@@ -1,34 +1,55 @@
 ﻿@model List<VetKlinik.Models.Randevu>
 @{
     ViewData["Title"] = "Randevular";
+    var seciliVeteriner = ViewBag.SeciliVeteriner as string;
 }
 
-<h2 class="mb-4">Klinik Randevu Listesi</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">
+        @(string.IsNullOrEmpty(seciliVeteriner) ? "Klinik Randevu Listesi" : $"{seciliVeteriner} - Randevuları")
+    </h2>
 
-<table class="table table-bordered table-hover shadow-sm">
-    <thead class="table-success">
-        <tr>
-            <th>Evcil Hayvan</th>
-            <th>Hizmet</th>
-            <th>Veteriner Hekim</th>
-            <th>Tarih ve Saat</th>
-            <th>Durum</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var r in Model)
-        {
+    @if (!string.IsNullOrEmpty(seciliVeteriner))
+    {
+        <a asp-controller="Randevu" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            Tüm Randevuları Göster
+        </a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info shadow-sm">
+        Bu kriterlere uygun aktif bir randevu kaydı bulunmamaktadır.
+    </div>
+}
+else
+{
+    <table class="table table-bordered table-hover shadow-sm">
+        <thead class="table-success">
             <tr>
-                <td><strong>@r.HayvanAdi</strong></td>
-                <td>@r.HizmetAdi</td>
-                <td>@r.VeterinerAdi</td>
-                <td>@r.RandevuTarihi.ToString("dd.MM.yyyy HH:mm")</td>
-                <td>
-                    <span class="badge @(r.Durum == "Onaylandı" ? "bg-success" : "bg-warning text-dark")">
-                        @r.Durum
-                    </span>
-                </td>
+                <th>Evcil Hayvan</th>
+                <th>Hizmet</th>
+                <th>Veteriner Hekim</th>
+                <th>Tarih ve Saat</th>
+                <th>Durum</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td><strong>@r.HayvanAdi</strong></td>
+                    <td>@r.HizmetAdi</td>
+                    <td>@r.VeterinerAdi</td>
+                    <td>@r.RandevuTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>
+                        <span class="badge @(r.Durum == "Onaylandı" ? "bg-success" : "bg-warning text-dark")">
+                            @r.Durum
+                        </span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
