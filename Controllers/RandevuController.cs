@@ -25,4 +25,16 @@ public class RandevuController : Controller
         ViewBag.SeciliVeteriner = veterinerAdi;
         return View(liste);
     }
+
+    [HttpPost]
+    public IActionResult DurumGuncelle(int id, string yeniDurum)
+    {
+        var randevu = _randevular.FirstOrDefault(r => r.Id == id);
+        if (randevu is not null && (yeniDurum == "Onaylandı" || yeniDurum == "Reddedildi"))
+        {
+            randevu.Durum = yeniDurum;
+        }
+
+        return RedirectToAction("Index");
+    }
 }

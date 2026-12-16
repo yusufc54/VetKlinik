@@ -25,7 +25,7 @@
 }
 else
 {
-    <table class="table table-bordered table-hover shadow-sm">
+    <table class="table table-bordered table-hover shadow-sm align-middle">
         <thead class="table-success">
             <tr>
                 <th>Evcil Hayvan</th>
@@ -33,20 +33,38 @@ else
                 <th>Veteriner Hekim</th>
                 <th>Tarih ve Saat</th>
                 <th>Durum</th>
+                <th>İşlem</th>
             </tr>
         </thead>
         <tbody>
             @foreach (var r in Model)
             {
+                var rozetSinifi = r.Durum switch
+                {
+                    "Onaylandı" => "bg-success",
+                    "Reddedildi" => "bg-danger",
+                    _ => "bg-warning text-dark"
+                };
+
                 <tr>
                     <td><strong>@r.HayvanAdi</strong></td>
                     <td>@r.HizmetAdi</td>
                     <td>@r.VeterinerAdi</td>
                     <td>@r.RandevuTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td><span class="badge @rozetSinifi">@r.Durum</span></td>
                     <td>
-                        <span class="badge @(r.Durum == "Onaylandı" ? "bg-success" : "bg-warning text-dark")">
-                            @r.Durum
-                        </span>
+                        @if (r.Durum == "Bekliyor")
+                        {
+                            <form asp-controller="Randevu" asp-action="DurumGuncelle" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <button type="submit" name="yeniDurum" value="Onaylandı" class="btn btn-sm btn-success">Onayla</button>
+                                <button type="submit" name="yeniDurum" value="Reddedildi" class="btn btn-sm btn-outline-danger">Reddet</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-muted small">Tamamlandı</span>
+                        }
                     </td>
                 </tr>
             }
