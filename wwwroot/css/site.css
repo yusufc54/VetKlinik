@@ -1,31 +1,238 @@
-html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+:root {
+    --vet-primary: #0f766e; /* Ana klinik yeşili / teal */
+    --vet-primary-dark: #115e59;
+    --vet-accent: #14b8a6;
+    --vet-bg: #f4f7f6; /* Göz yormayan yumuşak arka plan */
+    --vet-surface: #ffffff;
+    --vet-text: #1e293b;
+    --vet-muted: #64748b;
+    --vet-border: #e2e8f0;
 }
 
 html {
-  position: relative;
-  min-height: 100%;
+    font-size: 15px;
+    position: relative;
+    min-height: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--vet-bg);
+    color: var(--vet-text);
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+main {
+    flex: 1;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+/* Navbar */
+.vet-navbar {
+    background-color: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--vet-border);
+    box-shadow: 0 2px 14px rgba(15, 23, 42, 0.05);
+    padding: 0.65rem 0;
 }
+
+.vet-brand {
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: var(--vet-primary) !important;
+    letter-spacing: -0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+}
+
+.vet-brand-icon {
+    background: linear-gradient(135deg, var(--vet-primary), var(--vet-accent));
+    color: #fff;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    box-shadow: 0 4px 10px rgba(15, 118, 110, 0.25);
+}
+
+.vet-navbar .nav-link {
+    color: var(--vet-text) !important;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.45rem 0.7rem !important;
+    border-radius: 9px;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+}
+
+    .vet-navbar .nav-link:hover {
+        background-color: #f0fdfa;
+        color: var(--vet-primary) !important;
+    }
+
+.vet-admin-link {
+    background-color: #fef2f2;
+    color: #dc2626 !important;
+    border: 1px solid #fecaca;
+}
+
+    .vet-admin-link:hover {
+        background-color: #fee2e2 !important;
+        color: #b91c1c !important;
+    }
+
+.vet-user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background-color: #f1f5f9;
+    color: var(--vet-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+    .vet-user-chip:hover {
+        background-color: #e2e8f0;
+        color: var(--vet-primary);
+    }
+
+/* Hero Alanı */
+.vet-hero {
+    background: linear-gradient(135deg, #0f766e 0%, #0d9488 60%, #14b8a6 100%);
+    color: #fff;
+    border-radius: 24px;
+    padding: 3.5rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 40px -15px rgba(15, 118, 110, 0.35);
+}
+
+    .vet-hero::after {
+        content: "";
+        position: absolute;
+        right: -60px;
+        top: -60px;
+        width: 260px;
+        height: 260px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+    }
+
+.vet-hero-badge {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+/* Kartlar */
+.card {
+    border: 1px solid var(--vet-border);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.vet-hover-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
+}
+
+.vet-icon-box {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background-color: #f0fdfa;
+    color: var(--vet-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+/* Butonlar */
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 0.5rem 1.1rem;
+    transition: all 0.15s ease;
+}
+
+.btn-primary {
+    background-color: var(--vet-primary);
+    border-color: var(--vet-primary);
+}
+
+    .btn-primary:hover {
+        background-color: var(--vet-primary-dark);
+        border-color: var(--vet-primary-dark);
+    }
+
+.btn-outline-primary {
+    color: var(--vet-primary);
+    border-color: var(--vet-primary);
+}
+
+    .btn-outline-primary:hover {
+        background-color: var(--vet-primary);
+        border-color: var(--vet-primary);
+    }
+
+/* Tablolar */
+.table {
+    background-color: var(--vet-surface);
+    border-radius: 14px;
+    overflow: hidden;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+    .table thead th {
+        background-color: #f8fafc;
+        color: var(--vet-muted);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-weight: 700;
+        border-bottom: 1px solid var(--vet-border);
+        padding: 0.9rem 1rem;
+    }
+
+    .table tbody td {
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+/* Footer */
+.vet-footer {
+    background-color: #0f172a;
+    color: #cbd5e1;
+    margin-top: 4rem;
+    padding: 2.5rem 0 1.5rem;
+}
+
+    .vet-footer a {
+        color: #94a3b8;
+        text-decoration: none;
+    }
+
+        .vet-footer a:hover {
+            color: #5eead4;
+        }

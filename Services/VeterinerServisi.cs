@@ -1,41 +1,40 @@
-﻿using VetKlinik.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using VetKlinik.Data;
+using VetKlinik.Models;
 
-namespace VetKlinik.Services;
-
-public class VeterinerServisi : VeterinerServisiArayuz
+namespace VetKlinik.Services
 {
-    private static readonly List<Veteriner> _veterinerler =
-    [
-        new()
+    /// <summary>
+    /// Veteriner işlemlerini tek bir yerde toplayan servis katmanı.
+    /// İleride MVC, REST API ve MCP araçları aynı iş kurallarını buradan çağıracaktır.
+    /// </summary>
+    public class VeterinerServisi : VeterinerServisiArayuz
+    {
+        // Veritabanı erişimi Dependency Injection (DI) ile constructor üzerinden alınır.
+        private readonly ApplicationDbContext _db;
+
+        public VeterinerServisi(ApplicationDbContext db)
         {
-            Id = 1,
-            AdSoyad = "Vet. Hek. Ahmet Yılmaz",
-            UzmanlikAlani = "Küçük Hayvan ve İç Hastalıkları",
-            VerebildigiHizmetler = "Genel Muayene, Karma ve Kuduz Aşısı",
-            MusaitlikSaatleri = "Hafta içi 09:00 - 17:00",
-            DeneyimYili = 8
-        },
-        new()
-        {
-            Id = 2,
-            AdSoyad = "Vet. Hek. Zeynep Kaya",
-            UzmanlikAlani = "Cerrahi ve Ağız-Diş Sağlığı",
-            VerebildigiHizmetler = "Genel Muayene, Diş Taşı Temizliği, Kısırlaştırma",
-            MusaitlikSaatleri = "Salı - Cumartesi 10:00 - 18:00",
-            DeneyimYili = 6
-        },
-        new()
-        {
-            Id = 3,
-            AdSoyad = "Vet. Hek. Can Demir",
-            UzmanlikAlani = "Egzotik Hayvanlar ve Dermatoloji",
-            VerebildigiHizmetler = "Kuş ve Egzotik Muayene, Tıraş ve Bakım",
-            MusaitlikSaatleri = "Pazartesi - Cuma 11:00 - 18:00",
-            DeneyimYili = 5
+            _db = db;
         }
-    ];
 
-    public List<Veteriner> TumunuGetir() => _veterinerler;
+        // Tüm veterinerleri verebildikleri hizmetlerle birlikte getirir.
+        public List<Veteriner> TumunuGetir()
+        {
+            // Include(): N-N ilişkideki Hizmetler tablosunu tek SQL sorgusunda (JOIN) dahil eder.
+            return _db.Veterinerler
+                .Include(v => v.Hizmetler)
+                .OrderBy(v => v.AdSoyad)
+                .ToList();
+        }
 
-    public Veteriner? IdIleGetir(int id) => _veterinerler.FirstOrDefault(v => v.Id == id);
+        // Id'ye göre tek bir veterineri ve hizmetlerini getirir.
+        // Arayüzdeki (VeterinerServisiArayuz) imza ile birebir aynı olmalı.
+        public Veteriner? IdIleGetir(int id)
+        {
+            return _db.Veterinerler
+                .Include(v => v.Hizmetler)
+                .FirstOrDefault(v => v.Id == id);
+        }
+    }
 }

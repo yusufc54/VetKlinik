@@ -1,13 +1,60 @@
-﻿@model List<VetKlinik.Models.Hizmet>
+﻿@using VetKlinik.Models
+@model List<Hizmet>
+
 @{
     ViewData["Title"] = "Hizmetlerimiz";
 }
 
-<h2 class="mb-4">Klinik Hizmetlerimiz (@Model.Count Adet)</h2>
-
-<div class="row">
-    @foreach (var hizmet in Model)
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Hizmetlerimiz</h2>
+    @if (User.IsInRole("Admin"))
     {
-        <partial name="_HizmetKart" model="hizmet" />
+        <a asp-action="Ekle" class="btn btn-primary">+ Yeni Hizmet Ekle</a>
     }
 </div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Hizmet Adı</th>
+            <th>Açıklama</th>
+            <th>Süre</th>
+            <th>Ücret</th>
+            @if (User.IsInRole("Admin"))
+            {
+                <th>İşlem</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var h in Model)
+        {
+            <tr>
+                <td class="fw-semibold">@h.Ad</td>
+                <td>@(h.Aciklama ?? "-")</td>
+                <td>@h.SureDakika dk</td>
+                <td>@h.Ucret.ToString("N2") ₺</td>
+                @if (User.IsInRole("Admin"))
+                {
+                    <td>
+                        <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <form asp-action="Sil" method="post" class="d-inline"
+                              onsubmit="return confirm('Bu hizmeti silmek istediğinize emin misiniz?');">
+                            <input type="hidden" name="id" value="@h.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,47 @@
+﻿@model VetKlinik.ViewModels.AsiVM
+
+@{
+    ViewData["Title"] = "Yeni Aşı Kaydı";
+}
+
+<h2>Yeni Aşı Kaydı</h2>
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<form asp-action="Ekle" method="post" class="card p-4 shadow-sm" style="max-width: 550px;">
+    <div class="mb-3">
+        <label asp-for="PetId" class="form-label"></label>
+        <select asp-for="PetId" asp-items="Model.PetListesi" class="form-select">
+            <option value="">-- Evcil hayvan seçiniz --</option>
+        </select>
+        <span asp-validation-for="PetId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="AsiAdi" class="form-label"></label>
+        <input asp-for="AsiAdi" class="form-control" placeholder="Örn: Kuduz Aşısı, Karma Aşı" />
+        <span asp-validation-for="AsiAdi" class="text-danger"></span>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label asp-for="UygulamaTarihi" class="form-label"></label>
+            <input asp-for="UygulamaTarihi" class="form-control" type="date" />
+            <span asp-validation-for="UygulamaTarihi" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="SonrakiTarih" class="form-label"></label>
+            <input asp-for="SonrakiTarih" class="form-control" type="date" />
+            <span asp-validation-for="SonrakiTarih" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+        <a asp-action="Index" class="btn btn-secondary">İptal</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

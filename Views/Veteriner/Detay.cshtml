@@ -1,24 +1,23 @@
 ﻿@model VetKlinik.Models.Veteriner
+
 @{
     ViewData["Title"] = Model.AdSoyad;
 }
 
-<div class="card shadow-sm border-0 col-md-7 mx-auto mt-4">
-    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
-        <h4 class="mb-0">@Model.AdSoyad</h4>
-        <span class="badge bg-light text-success">@Model.DeneyimYili Yıl Deneyim</span>
-    </div>
-    <div class="card-body">
-        <ul class="list-group list-group-flush mb-4">
-            <li class="list-group-item"><strong>Uzmanlık Alanı:</strong> @Model.UzmanlikAlani</li>
-            <li class="list-group-item"><strong>Verebildiği Hizmetler:</strong> @Model.VerebildigiHizmetler</li>
-            <li class="list-group-item"><strong>Müsaitlik Saatleri:</strong> @Model.MusaitlikSaatleri</li>
-        </ul>
-        <div class="d-flex justify-content-between">
-            <a asp-controller="Veteriner" asp-action="Index" class="btn btn-outline-secondary">← Hekimlere Dön</a>
-            <a asp-controller="Randevu" asp-action="Index" asp-route-veterinerAdi="@Model.AdSoyad" class="btn btn-primary">
-                Randevuları İncele
-            </a>
-        </div>
-    </div>
+<h2>@Model.AdSoyad</h2>
+
+<div class="card p-3 mb-3">
+    <p><strong>Uzmanlık Alanı:</strong> @Model.UzmanlikAlani</p>
+    <p>
+        <strong>Çalışma Saatleri:</strong>
+        @Model.BaslangicSaati.ToString(@"hh\:mm") - @Model.BitisSaati.ToString(@"hh\:mm")
+    </p>
+    <p>
+        <strong>Verebildiği Hizmetler:</strong>
+        @(Model.Hizmetler.Count > 0
+            ? string.Join(", ", Model.Hizmetler.Select(h => h.Ad))
+            : "Henüz hizmet atanmamış.")
+    </p>
 </div>
+
+<a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>

@@ -2,44 +2,123 @@
     ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="p-5 mb-4 bg-light rounded-3 shadow-sm border">
-    <div class="container-fluid py-3">
-        <h1 class="display-5 fw-bold text-primary">VetKlinik Randevu ve Hasta Takip Sistemi</h1>
-        <p class="col-md-8 fs-5 text-muted">
-            Evcil dostlarınızın muayene, aşı takvimi ve randevu süreçlerini tek yerden kolayca yönetin.
-        </p>
-        <div class="d-flex gap-2 mt-4">
-            <a asp-controller="Hizmet" asp-action="Index" class="btn btn-primary btn-lg">Hizmetlerimiz</a>
-            <a asp-controller="Veteriner" asp-action="Index" class="btn btn-outline-success btn-lg">Veteriner Hekimlerimiz</a>
+@* Hero Bölümü *@
+<section class="vet-hero mb-5">
+    <div class="row align-items-center g-4 position-relative" style="z-index: 1;">
+        <div class="col-lg-8">
+            <span class="vet-hero-badge mb-3">
+                <i class="bi bi-shield-check"></i> Güvenilir Veteriner Kliniği &amp; Online Takip
+            </span>
+            <h1 class="display-5 fw-bold mb-3">
+                Minik Dostlarınız İçin Modern Sağlık ve Randevu Yönetimi
+            </h1>
+            <p class="lead mb-4 opacity-75">
+                Uzman veteriner hekimlerimizden kolayca online randevu alın, evcil hayvanlarınızın
+                aşı takvimini ve muayene geçmişini tek ekrandan güvenle takip edin.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a asp-controller="Randevu" asp-action="Ekle" class="btn btn-light btn-lg text-dark px-4">
+                    <i class="bi bi-calendar-plus me-2"></i>Randevu Al
+                </a>
+                <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
+                    <i class="bi bi-list-check me-2"></i>Hizmetlerimiz
+                </a>
+            </div>
         </div>
-    </div>
-</div>
-<div class="row g-4 mt-2">
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm border-0 bg-light">
-            <div class="card-body">
-                <h5 class="card-title text-primary">Hasta ve Aşı Takibi</h5>
-                <p class="card-text text-muted">Kayıtlı evcil hayvanların bilgilerini ve yaklaşan aşı tarihlerini kolayca inceleyin.</p>
-                <a asp-controller="Pet" asp-action="Index" class="btn btn-sm btn-outline-primary">Hastaları Gör</a>
+        <div class="col-lg-4 text-center d-none d-lg-block">
+            <div class="bg-white bg-opacity-10 border border-white border-opacity-25 rounded-4 p-4">
+                <i class="bi bi-heart-pulse display-1 text-white"></i>
+                <h5 class="mt-3 fw-bold mb-1">Online Klinik</h5>
+                <p class="small mb-0 opacity-75">Anlık müsaitlik kontrolü &amp; aşı hatırlatma</p>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm border-0 bg-light">
-            <div class="card-body">
-                <h5 class="card-title text-success">Randevu Yönetimi</h5>
-                <p class="card-text text-muted">Aktif klinik randevularını ve onay durumlarını anlık olarak takip edin.</p>
-                <a asp-controller="Randevu" asp-action="Index" class="btn btn-sm btn-outline-success">Randevulara Git</a>
+</section>
+
+@* Özellik Kartları *@
+<section class="mb-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 p-4 vet-hover-card">
+                <div class="vet-icon-box mb-3"><i class="bi bi-calendar2-check"></i></div>
+                <h5 class="fw-bold">Çakışmasız Online Randevu</h5>
+                <p class="text-muted mb-0">
+                    Hekim mesai saatleri ve hizmet süreleri dikkate alınarak anında uygun saatleri görün ve randevunuzu oluşturun.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 vet-hover-card">
+                <div class="vet-icon-box mb-3"><i class="bi bi-eyedropper"></i></div>
+                <h5 class="fw-bold">Dijital Aşı Takvimi</h5>
+                <p class="text-muted mb-0">
+                    Evcil hayvanlarınızın yapılan tüm aşılarını ve yaklaşan doz tarihlerini eksiksiz olarak kayıt altında tutun.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 vet-hover-card">
+                <div class="vet-icon-box mb-3"><i class="bi bi-robot"></i></div>
+                <h5 class="fw-bold">Yapay Zekâ (MCP) Desteği</h5>
+                <p class="text-muted mb-0">
+                    Entegre MCP sunucusu sayesinde uyumlu asistanlarla uygun saatleri sorgulayın, aşı takvimini öğrenin ve randevu alın.
+                </p>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm border-0 bg-light">
-            <div class="card-body">
-                <h5 class="card-title text-dark">Çalışma Saatleri</h5>
-                <p class="card-text text-muted">Hafta içi ve Cumartesi 09:00 - 18:00 arası hizmetinizdeyiz. (@DateTime.Now.ToString("dd.MM.yyyy"))</p>
-                <a asp-controller="Asi" asp-action="Index" class="btn btn-sm btn-outline-dark">Aşı Takvimi</a>
+</section>
+
+@* Öne Çıkan Hizmetler *@
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+            <h3 class="fw-bold mb-1">Kliniğimizde Neler Sunuyoruz?</h3>
+            <p class="text-muted mb-0">Her yaştan kedi, köpek ve egzotik dostlarınız için kapsamlı bakım.</p>
+        </div>
+        <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-primary btn-sm">Tümünü Gör →</a>
+    </div>
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card p-3 h-100 vet-hover-card text-center">
+                <i class="bi bi-clipboard2-pulse fs-2 text-success mb-2"></i>
+                <h6 class="fw-bold mb-1">Genel Muayene</h6>
+                <p class="small text-muted mb-0">Detaylı fiziksel kontrol ve teşhis.</p>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card p-3 h-100 vet-hover-card text-center">
+                <i class="bi bi-shield-plus fs-2 text-primary mb-2"></i>
+                <h6 class="fw-bold mb-1">Aşı &amp; Koruyucu Hekimlik</h6>
+                <p class="small text-muted mb-0">Düzenli aşılama ve parazit takibi.</p>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card p-3 h-100 vet-hover-card text-center">
+                <i class="bi bi-bandaid fs-2 text-danger mb-2"></i>
+                <h6 class="fw-bold mb-1">Cerrahi &amp; Tedavi</h6>
+                <p class="small text-muted mb-0">Uzman hekimler eşliğinde güvenli operasyonlar.</p>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card p-3 h-100 vet-hover-card text-center">
+                <i class="bi bi-stars fs-2 text-warning mb-2"></i>
+                <h6 class="fw-bold mb-1">Tıraş &amp; Bakım</h6>
+                <p class="small text-muted mb-0">Hijyenik tüy kesimi, banyo ve diş bakımı.</p>
             </div>
         </div>
     </div>
-</div>
+</section>
+
+@* Alt Çağrı (CTA) Kartı *@
+<section class="card p-4 p-md-5 bg-white text-center">
+    <h4 class="fw-bold mb-2">Dostunuzun Kontrol Zamanı Geldi mi?</h4>
+    <p class="text-muted mb-4">Uzman hekim kadromuzu inceleyin veya birkaç tıkla randevunuzu hemen planlayın.</p>
+    <div class="d-flex justify-content-center flex-wrap gap-2">
+        <a asp-controller="Veteriner" asp-action="Index" class="btn btn-outline-primary px-4">
+            <i class="bi bi-people me-1"></i> Hekimlerimiz
+        </a>
+        <a asp-controller="Randevu" asp-action="Ekle" class="btn btn-primary px-4">
+            <i class="bi bi-calendar-event me-1"></i> Hemen Randevu Al
+        </a>
+    </div>
+</section>

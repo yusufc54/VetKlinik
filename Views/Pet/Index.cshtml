@@ -1,28 +1,65 @@
-﻿@model List<VetKlinik.Models.Pet>
+﻿@using VetKlinik.Models
+@model List<Pet>
+
 @{
     ViewData["Title"] = "Evcil Hayvanlar";
 }
 
-<h2 class="mb-4">Kayıtlı Evcil Hayvanlar</h2>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Evcil Hayvanlar</h2>
+    @if (User.IsInRole("Admin") || User.IsInRole("Uye"))
+    {
+        <a asp-action="Ekle" class="btn btn-primary">+ Yeni Evcil Hayvan Ekle</a>
+    }
+</div>
 
-<table class="table table-striped table-bordered shadow-sm">
-    <thead class="table-dark">
-        <tr>
-            <th>Adı</th>
-            <th>Türü</th>
-            <th>Irkı</th>
-            <th>Kilosu (kg)</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var pet in Model)
-        {
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz kayıtlı evcil hayvan bulunmuyor.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
             <tr>
-                <td>@pet.Ad</td>
-                <td>@pet.Tur</td>
-                <td>@pet.Irk</td>
-                <td>@pet.Kilo</td>
+                <th>Ad</th>
+                <th>Tür</th>
+                <th>Irk</th>
+                <th>Doğum Tarihi</th>
+                <th>Kilo</th>
+                @if (User.IsInRole("Admin") || User.IsInRole("Uye"))
+                {
+                    <th>İşlem</th>
+                }
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@p.Ad</td>
+                    <td>@p.Tur</td>
+                    <td>@(p.Irk ?? "-")</td>
+                    <td>@(p.DogumTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                    <td>@(p.Kilo?.ToString("N1") ?? "-") kg</td>
+                    @if (User.IsInRole("Admin") || User.IsInRole("Uye"))
+                    {
+                        <td>
+                            <a asp-action="Duzenle" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <form asp-action="Sil" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu evcil hayvanı ve bağlı kayıtlarını silmek istediğinize emin misiniz?');">
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}

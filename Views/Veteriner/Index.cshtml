@@ -1,27 +1,38 @@
 ﻿@model List<VetKlinik.Models.Veteriner>
+
 @{
-    ViewData["Title"] = "Veteriner Hekimlerimiz";
+    ViewData["Title"] = "Veteriner Hekimler";
 }
 
-<h2 class="mb-4">Veteriner Hekim Kadromuz</h2>
+<h2>Veteriner Hekimler</h2>
 
-<div class="row g-4">
-    @foreach (var vet in Model)
-    {
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm border-0">
-                <div class="card-body d-flex flex-column">
-                    <h5 class="card-title text-success">@vet.AdSoyad</h5>
-                    <h6 class="card-subtitle mb-3 text-muted">@vet.UzmanlikAlani</h6>
-                    <p class="card-text mb-1"><strong>Hizmetler:</strong> @vet.VerebildigiHizmetler</p>
-                    <p class="card-text mb-3"><strong>Müsaitlik:</strong> <span class="badge bg-light text-dark border">@vet.MusaitlikSaatleri</span></p>
-                    <div class="mt-auto">
-                        <a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@vet.Id" class="btn btn-sm btn-outline-success w-100">
-                            Hekim Profilini Gör
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
-</div>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Ad Soyad</th>
+            <th>Uzmanlık Alanı</th>
+            <th>Çalışma Saatleri</th>
+            <th>Verebildiği Hizmetler</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var v in Model)
+        {
+            <tr>
+                <td>@v.AdSoyad</td>
+                <td>@v.UzmanlikAlani</td>
+                @* TimeSpan saatlerini '09:00 - 17:00' biçiminde yazdırıyoruz *@
+                <td>@v.BaslangicSaati.ToString(@"hh\:mm") - @v.BitisSaati.ToString(@"hh\:mm")</td>
+                <td>
+                    @(v.Hizmetler.Count > 0
+                        ? string.Join(", ", v.Hizmetler.Select(h => h.Ad))
+                        : "Henüz atanmadı")
+                </td>
+                <td>
+                    <a asp-action="Detay" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

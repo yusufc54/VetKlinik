@@ -1,0 +1,393 @@
+﻿@using VetKlinik.Models
+@model List<Randevu>
+
+@{
+    ViewData["Title"] = "Admin Paneli";
+    var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new();
+    var veterinerler = ViewBag.Veterinerler as List<Veteriner> ?? new();
+    var petler = ViewBag.Petler as List<Pet> ?? new();
+    var asilar = ViewBag.Asilar as List<AsiKaydi> ?? new();
+    var tumRandevular = ViewBag.TumRandevular as List<Randevu> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Admin Paneli</h2>
+    <span class="badge bg-danger fs-6">Yönetici Modu</span>
+</div>
+
+@* Özet Kartları *@
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary shadow-sm">
+            <div class="card-body">
+                <h6 class="card-title">Toplam Kullanıcı</h6>
+                <p class="card-text display-6 fw-bold mb-0">@ViewBag.ToplamUye</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success shadow-sm">
+            <div class="card-body">
+                <h6 class="card-title">Evcil Hayvan</h6>
+                <p class="card-text display-6 fw-bold mb-0">@ViewBag.ToplamPet</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info shadow-sm">
+            <div class="card-body">
+                <h6 class="card-title">Hizmet / Hekim</h6>
+                <p class="card-text display-6 fw-bold mb-0">@ViewBag.ToplamHizmet / @ViewBag.ToplamVeteriner</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-dark bg-warning shadow-sm">
+            <div class="card-body">
+                <h6 class="card-title">Onay Bekleyen</h6>
+                <p class="card-text display-6 fw-bold mb-0">@ViewBag.BekleyenRandevuSayisi</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Sekme Butonları (Sayfa değiştirmeden altta açılır) *@
+<ul class="nav nav-pills mb-3 gap-2" id="adminSekmeler" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-bekleyen" data-bs-toggle="pill" data-bs-target="#panel-bekleyen" type="button" role="tab">
+            Onay Bekleyenler (@Model.Count)
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-hizmet" data-bs-toggle="pill" data-bs-target="#panel-hizmet" type="button" role="tab">
+            Hizmetleri Yönet
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-veteriner" data-bs-toggle="pill" data-bs-target="#panel-veteriner" type="button" role="tab">
+            Veterinerleri Yönet
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-pet" data-bs-toggle="pill" data-bs-target="#panel-pet" type="button" role="tab">
+            Tüm Evcil Hayvanlar
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-asi" data-bs-toggle="pill" data-bs-target="#panel-asi" type="button" role="tab">
+            Aşı Takvimi
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-randevu" data-bs-toggle="pill" data-bs-target="#panel-randevu" type="button" role="tab">
+            Tüm Randevular
+        </button>
+    </li>
+</ul>
+
+@* Sekme İçerikleri *@
+<div class="tab-content" id="adminSekmeIcerik">
+
+    @* 1. Onay Bekleyen Randevular *@
+    <div class="tab-pane fade show active" id="panel-bekleyen" role="tabpanel">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold">Onay Bekleyen Randevular</div>
+            <div class="card-body p-0">
+                @if (Model.Count == 0)
+                {
+                    <p class="p-3 mb-0 text-muted">Şu an onay bekleyen randevu yok.</p>
+                }
+                else
+                {
+                    <table class="table table-striped mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>Tarih / Saat</th>
+                                <th>Evcil Hayvan</th>
+                                <th>Hizmet</th>
+                                <th>Veteriner</th>
+                                <th>Ücret</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in Model)
+                            {
+                                <tr>
+                                    <td>@r.RandevuTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@(r.Pet?.Ad ?? "-")</td>
+                                    <td>@(r.Hizmet?.Ad ?? "-")</td>
+                                    <td>@(r.Veteriner?.AdSoyad ?? "-")</td>
+                                    <td>@r.Ucret.ToString("N2") ₺</td>
+                                    <td class="text-nowrap">
+                                        <form asp-controller="Randevu" asp-action="DurumGuncelle" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="yeniDurum" value="@RandevuDurumu.Onaylandi" />
+                                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                        </form>
+                                        <form asp-controller="Randevu" asp-action="DurumGuncelle" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="yeniDurum" value="@RandevuDurumu.Reddedildi" />
+                                            <button type="submit" class="btn btn-sm btn-danger">Reddet</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+
+    @* 2. Hizmetler *@
+    <div class="tab-pane fade" id="panel-hizmet" role="tabpanel">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center fw-bold">
+                <span>Hizmetler</span>
+                <a asp-controller="Hizmet" asp-action="Ekle" class="btn btn-sm btn-primary">+ Yeni Hizmet Ekle</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-striped mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Hizmet Adı</th>
+                            <th>Açıklama</th>
+                            <th>Süre</th>
+                            <th>Ücret</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var h in hizmetler)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@h.Ad</td>
+                                <td>@(h.Aciklama ?? "-")</td>
+                                <td>@h.SureDakika dk</td>
+                                <td>@h.Ucret.ToString("N2") ₺</td>
+                                <td class="text-nowrap">
+                                    <a asp-controller="Hizmet" asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                    <form asp-controller="Hizmet" asp-action="Sil" method="post" class="d-inline"
+                                          onsubmit="return confirm('Bu hizmeti silmek istediğinize emin misiniz?');">
+                                        <input type="hidden" name="id" value="@h.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @* 3. Veterinerler *@
+    <div class="tab-pane fade" id="panel-veteriner" role="tabpanel">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center fw-bold">
+                <span>Veteriner Hekimler</span>
+                <a asp-controller="Veteriner" asp-action="Ekle" class="btn btn-sm btn-primary">+ Yeni Veteriner Ekle</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-striped mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Ad Soyad</th>
+                            <th>Uzmanlık Alanı</th>
+                            <th>Mesai Saatleri</th>
+                            <th>Hizmetler</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var v in veterinerler)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@v.AdSoyad</td>
+                                <td>@v.UzmanlikAlani</td>
+                                <td>@v.BaslangicSaati.ToString(@"hh\:mm") - @v.BitisSaati.ToString(@"hh\:mm")</td>
+                                <td>
+                                    @if (v.Hizmetler.Count == 0)
+                                    {
+                                        <span class="text-muted">Atanmamış</span>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var h in v.Hizmetler)
+                                        {
+                                            <span class="badge bg-info text-dark me-1">@h.Ad</span>
+                                        }
+                                    }
+                                </td>
+                                <td class="text-nowrap">
+                                    <a asp-controller="Veteriner" asp-action="Duzenle" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                    <form asp-controller="Veteriner" asp-action="Sil" method="post" class="d-inline"
+                                          onsubmit="return confirm('Bu veterineri silmek istediğinize emin misiniz?');">
+                                        <input type="hidden" name="id" value="@v.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @* 4. Tüm Evcil Hayvanlar *@
+    <div class="tab-pane fade" id="panel-pet" role="tabpanel">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center fw-bold">
+                <span>Tüm Evcil Hayvanlar</span>
+                <a asp-controller="Pet" asp-action="Ekle" class="btn btn-sm btn-primary">+ Yeni Evcil Hayvan Ekle</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-striped mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Ad</th>
+                            <th>Tür</th>
+                            <th>Irk</th>
+                            <th>Doğum Tarihi</th>
+                            <th>Kilo</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in petler)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@p.Ad</td>
+                                <td>@p.Tur</td>
+                                <td>@(p.Irk ?? "-")</td>
+                                <td>@(p.DogumTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                <td>@(p.Kilo?.ToString("N1") ?? "-") kg</td>
+                                <td class="text-nowrap">
+                                    <a asp-controller="Pet" asp-action="Duzenle" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                    <form asp-controller="Pet" asp-action="Sil" method="post" class="d-inline"
+                                          onsubmit="return confirm('Bu evcil hayvanı silmek istediğinize emin misiniz?');">
+                                        <input type="hidden" name="id" value="@p.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @* 5. Aşı Takvimi *@
+    <div class="tab-pane fade" id="panel-asi" role="tabpanel">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center fw-bold">
+                <span>Aşı Takvimi</span>
+                <a asp-controller="Asi" asp-action="Ekle" class="btn btn-sm btn-primary">+ Yeni Aşı Kaydı</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-striped mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Evcil Hayvan</th>
+                            <th>Aşı Adı</th>
+                            <th>Uygulama Tarihi</th>
+                            <th>Sonraki Doz</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in asilar)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@(a.Pet?.Ad ?? "-")</td>
+                                <td>@a.AsiAdi</td>
+                                <td>@a.UygulamaTarihi.ToString("dd.MM.yyyy")</td>
+                                <td>@(a.SonrakiTarih?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                <td class="text-nowrap">
+                                    <a asp-controller="Asi" asp-action="Duzenle" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                    <form asp-controller="Asi" asp-action="Sil" method="post" class="d-inline"
+                                          onsubmit="return confirm('Bu aşı kaydını silmek istediğinize emin misiniz?');">
+                                        <input type="hidden" name="id" value="@a.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @* 6. Tüm Randevular *@
+    <div class="tab-pane fade" id="panel-randevu" role="tabpanel">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center fw-bold">
+                <span>Tüm Randevular</span>
+                <a asp-controller="Randevu" asp-action="Ekle" class="btn btn-sm btn-primary">+ Yeni Randevu Al</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-striped mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Tarih / Saat</th>
+                            <th>Evcil Hayvan</th>
+                            <th>Hizmet</th>
+                            <th>Veteriner</th>
+                            <th>Durum</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in tumRandevular)
+                        {
+                            var rozet = r.Durum switch
+                            {
+                                RandevuDurumu.Bekliyor => "bg-warning text-dark",
+                                RandevuDurumu.Onaylandi => "bg-success",
+                                RandevuDurumu.Reddedildi => "bg-danger",
+                                RandevuDurumu.Tamamlandi => "bg-primary",
+                                _ => "bg-secondary"
+                            };
+                            <tr>
+                                <td>@r.RandevuTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@(r.Pet?.Ad ?? "-")</td>
+                                <td>@(r.Hizmet?.Ad ?? "-")</td>
+                                <td>@(r.Veteriner?.AdSoyad ?? "-")</td>
+                                <td><span class="badge @rozet">@r.Durum</span></td>
+                                <td class="text-nowrap">
+                                    @if (r.Durum == RandevuDurumu.Bekliyor)
+                                    {
+                                        <form asp-controller="Randevu" asp-action="DurumGuncelle" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="yeniDurum" value="@RandevuDurumu.Onaylandi" />
+                                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                        </form>
+                                        <form asp-controller="Randevu" asp-action="DurumGuncelle" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="yeniDurum" value="@RandevuDurumu.Reddedildi" />
+                                            <button type="submit" class="btn btn-sm btn-danger">Reddet</button>
+                                        </form>
+                                    }
+                                    @if (r.Durum == RandevuDurumu.Onaylandi || r.Durum == RandevuDurumu.Tamamlandi)
+                                    {
+                                        <a asp-controller="Randevu" asp-action="MuayeneNotu" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Not</a>
+                                    }
+                                    <form asp-controller="Randevu" asp-action="Sil" method="post" class="d-inline"
+                                          onsubmit="return confirm('Bu randevuyu silmek istediğinize emin misiniz?');">
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>

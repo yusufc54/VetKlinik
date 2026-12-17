@@ -1,62 +1,104 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - VetKlinik</title>
     <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VetKlinik.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VetKlinik</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-xl vet-navbar">
+            <div class="container-fluid px-lg-4">
+                <a class="navbar-brand vet-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="vet-brand-icon"><i class="bi bi-heart-pulse-fill"></i></span>
+                    <span>VetKlinik</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
+                        aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü Aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="anaMenu">
+                    <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-3 gap-1 align-items-xl-center">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Hizmet" asp-action="Index">Hizmetlerimiz</a>
+                            <a class="nav-link" asp-controller="Hizmet" asp-action="Index">Hizmetler</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Veteriner" asp-action="Index">Veteriner Hekimlerimiz</a>
+                            <a class="nav-link" asp-controller="Veteriner" asp-action="Index">Hekimler</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Pet" asp-action="Index">Evcil Hayvanlar</a>
+                            <a class="nav-link" asp-controller="Pet" asp-action="Index">Evcil Hayvanlar</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Asi" asp-action="Index">Aşı Takvimi</a>
+                            <a class="nav-link" asp-controller="Asi" asp-action="Index">Aşı Takvimi</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Randevu" asp-action="Index">Randevular</a>
+                            <a class="nav-link" asp-controller="Randevu" asp-action="Index">Randevular</a>
                         </li>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item ms-xl-1">
+                                <a class="nav-link vet-admin-link" asp-controller="Admin" asp-action="Index">
+                                    <i class="bi bi-shield-lock-fill me-1"></i>Admin
+                                </a>
+                            </li>
+                        }
                     </ul>
-                    <div class="d-flex align-items-center">
+                    <div class="d-flex align-items-center gap-2 mt-2 mt-xl-0">
                         <vc:klinik-durum />
+                        <partial name="_LoginPartial" />
                     </div>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
+    <main class="container py-4">
+        @RenderBody()
+    </main>
+
+    <footer class="vet-footer">
         <div class="container">
-            &copy; 2026 - VetKlinik - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
+                <div class="col-md-5">
+                    <h5 class="text-white fw-bold d-flex align-items-center gap-2 mb-3">
+                        <i class="bi bi-heart-pulse-fill text-info"></i> VetKlinik
+                    </h5>
+                    <p class="small mb-2">
+                        Minik dostlarınızın sağlığı için modern muayene, aşı takibi ve online randevu sistemi.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-white fw-semibold mb-3">Hızlı Erişim</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-1">
+                        <li><a asp-controller="Hizmet" asp-action="Index">Hizmetlerimiz</a></li>
+                        <li><a asp-controller="Veteriner" asp-action="Index">Veteriner Hekimlerimiz</a></li>
+                        <li><a asp-controller="Randevu" asp-action="Ekle">Online Randevu Al</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6 class="text-white fw-semibold mb-3">Çalışma Saatleri</h6>
+                    <p class="small mb-1"><i class="bi bi-clock me-2 text-info"></i>Pzt – Cmt: 09:00 – 18:00</p>
+                    <p class="small mb-0"><i class="bi bi-telephone me-2 text-info"></i>0 (264) 555 01 23</p>
+                </div>
+            </div>
+            <div class="pt-3 d-flex flex-wrap justify-content-between small text-secondary">
+                <span>&copy; 2026 VetKlinik. Tüm hakları saklıdır.</span>
+                <span>ASP.NET Core MVC &amp; MCP Destekli Veteriner Takip Sistemi</span>
+            </div>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

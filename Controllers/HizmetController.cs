@@ -1,31 +1,134 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.ViewModels;
 
-namespace VetKlinik.Controllers;
-
-public class HizmetController : Controller
+namespace VetKlinik.Controllers
 {
-    private static readonly List<Hizmet> _hizmetler =
-    [
-        new() { Id = 1, Ad = "Genel Muayene", Aciklama = "Kapsamlı fiziksel kontrol ve genel sağlık değerlendirmesi.", SureDakika = 30, Ucret = 600 },
-        new() { Id = 2, Ad = "Karma ve Kuduz Aşısı", Aciklama = "Yıllık koruyucu aşı uygulaması ve aşı karnesi kaydı.", SureDakika = 20, Ucret = 850 },
-        new() { Id = 3, Ad = "Diş Taşı Temizliği", Aciklama = "Ultrasonik cihazlarla ağrısız ağız ve diş bakımı.", SureDakika = 45, Ucret = 1500 }
-    ];
-
-    
-    public IActionResult Index()
+    public class HizmetController : Controller
     {
-        return View(_hizmetler);
-    }
+        private readonly ApplicationDbContext _db;
 
-    
-    public IActionResult Detay(int? id)
-    {
-        if (id is null or <= 0) return NotFound();
+        public HizmetController(ApplicationDbContext db)
+        {
+            _db = db;
+        }
 
-        var hizmet = _hizmetler.FirstOrDefault(h => h.Id == id);
-        if (hizmet is null) return NotFound();
+        // GET: /Hizmet (Herkese açık)
+        public async Task<IActionResult> Index()
+        {
+            var hizmetler = await _db.Hizmetler
+                .OrderBy(h => h.Ad)
+                .ToListAsync();
 
-        return View(hizmet);
+            return View(hizmetler);
+        }
+
+        // GET: /Hizmet/Ekle
+        [HttpGet]
+        [Authorize(Roles = "Admin")]
+        public IActionResult Ekle()
+        {
+            return View(new HizmetVM());
+        }
+
+        // POST: /Hizmet/Ekle
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Ekle(HizmetVM girdi)
+        {
+            if (!ModelState.IsValid)
+                return View(girdi);
+
+            var yeniHizmet = new Hizmet
+            {
+                Ad = girdi.Ad,
+                Aciklama = girdi.Aciklama,
+                SureDakika = girdi.SureDakika!.Value,
+                Ucret = girdi.Ucret!.Value
+            };
+
+            _db.Hizmetler.Add(yeniHizmet);
+            await _db.SaveChangesAsync();
+
+            TempData["Mesaj"] = "Hizmet başarıyla eklendi.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // GET: /Hizmet/Duzenle/5
+        [HttpGet]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Duzenle(int id)
+        {
+            var hizmet = await _db.Hizmetler.FindAsync(id);
+            if (hizmet is null)
+                return NotFound();
+
+            var vm = new HizmetVM
+            {
+                Id = hizmet.Id,
+                Ad = hizmet.Ad,
+                Aciklama = hizmet.Aciklama,
+                SureDakika = hizmet.SureDakika,
+                Ucret = hizmet.Ucret
+            };
+
+            return View(vm);
+        }
+
+        // POST: /Hizmet/Duzenle/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Duzenle(int id, HizmetVM girdi)
+        {
+            if (id != girdi.Id)
+                return BadRequest();
+
+            if (!ModelState.IsValid)
+                return View(girdi);
+
+            var hizmet = await _db.Hizmetler.FindAsync(id);
+            if (hizmet is null)
+                return NotFound();
+
+            hizmet.Ad = girdi.Ad;
+            hizmet.Aciklama = girdi.Aciklama;
+            hizmet.SureDakika = girdi.SureDakika!.Value;
+            hizmet.Ucret = girdi.Ucret!.Value;
+
+            await _db.SaveChangesAsync();
+
+            TempData["Mesaj"] = "Hizmet başarıyla güncellendi.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // POST: /Hizmet/Sil/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Sil(int id)
+        {
+            var hizmet = await _db.Hizmetler.FindAsync(id);
+            if (hizmet is null)
+                return NotFound();
+
+            // Randevusu olan hizmet (RESTRICT kuralı gereği) silinemez.
+            var randevuVarMi = await _db.Randevular.AnyAsync(r => r.HizmetId == id);
+            if (randevuVarMi)
+            {
+                TempData["Hata"] = "Bu hizmete bağlı randevular bulunduğu için silinemez.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            _db.Hizmetler.Remove(hizmet);
+            await _db.SaveChangesAsync();
+
+            TempData["Mesaj"] = "Hizmet silindi.";
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

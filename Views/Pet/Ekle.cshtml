@@ -1,0 +1,52 @@
+﻿@model VetKlinik.ViewModels.PetVM
+
+@{
+    ViewData["Title"] = "Yeni Evcil Hayvan Ekle";
+}
+
+<h2>Yeni Evcil Hayvan Ekle</h2>
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<form asp-action="Ekle" method="post" class="card p-4 shadow-sm" style="max-width: 550px;">
+    <div class="mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label asp-for="Tur" class="form-label"></label>
+            <input asp-for="Tur" class="form-control" placeholder="Kedi, Köpek..." />
+            <span asp-validation-for="Tur" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Irk" class="form-label"></label>
+            <input asp-for="Irk" class="form-control" />
+            <span asp-validation-for="Irk" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label asp-for="DogumTarihi" class="form-label"></label>
+            <input asp-for="DogumTarihi" class="form-control" type="date" />
+            <span asp-validation-for="DogumTarihi" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Kilo" class="form-label"></label>
+            <input asp-for="Kilo" class="form-control" type="number" step="0.1" />
+            <span asp-validation-for="Kilo" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+        <a asp-action="Index" class="btn btn-secondary">İptal</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
