@@ -3,7 +3,7 @@
 - **Öğrenci No:** G211210375
 - **Ad Soyad:** Yusuf Alperen Çakırbaş
 - **Ders Grubu:** 2A
-- **GitHub:** https://github.com/alpcakirbas/VetKlinik
+- **GitHub:** https://github.com/yusufc54/VetKlinik
 
 ## Proje Hakkında
 VetKlinik; **ASP.NET Core MVC (.NET 10 LTS)**, **Entity Framework Core**, **SQLite** ve **ASP.NET Core Identity** kullanılarak geliştirilmiş bir Veteriner Kliniği Randevu ve Hasta Takip Sistemi'dir. Hizmet ve hekim yönetimi, evcil hayvanların aşı ve muayene kayıtları, rol bazlı yetkilendirme (`Admin`, `Veteriner`, `Uye`), LINQ tabanlı **REST API** ve ortak servis katmanı üzerinden çalışan **MCP (Model Context Protocol)** sunucusu içerir.
