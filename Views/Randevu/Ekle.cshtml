@@ -2,53 +2,117 @@
 
 @{
     ViewData["Title"] = "Yeni Randevu Al";
+    var petler = ViewBag.Petler as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? new();
 }
 
-<h2>Yeni Randevu Al</h2>
+<h2 class="mb-3">Yeni Randevu Al</h2>
 
 @* Çakışma ve mesai dışı gibi alana bağlı olmayan hataları (ModelOnly) gösterir *@
 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-@* Form Tag Helper otomatik olarak Anti-Forgery Token ekler *@
-<form asp-action="Ekle" method="post" class="card p-4 shadow-sm" style="max-width: 550px;">
-    <div class="mb-3">
-        <label asp-for="PetId" class="form-label"></label>
-        <select asp-for="PetId" asp-items="ViewBag.Petler" class="form-select">
-            <option value="">-- Evcil hayvan seçiniz --</option>
-        </select>
-        <span asp-validation-for="PetId" class="text-danger"></span>
+<div class="row g-4 align-items-start">
+    <div class="col-lg-7">
+        <form asp-action="Ekle" method="post" class="card p-4">
+            @if (petler.Count > 0)
+            {
+                <div class="mb-3">
+                    <label asp-for="PetId" class="form-label"></label>
+                    <select asp-for="PetId" asp-items="ViewBag.Petler" class="form-select">
+                        <option value="">-- Kayıtlı evcil hayvan seçiniz (veya aşağıdan yeni ekleyin) --</option>
+                    </select>
+                    <span asp-validation-for="PetId" class="text-danger"></span>
+                </div>
+            }
+
+            <div class="border rounded p-3 mb-3 bg-light">
+                <div class="fw-semibold mb-2">
+                    @(petler.Count > 0 ? "Veya Yeni Evcil Hayvan Ekle" : "Evcil Hayvan Bilgisi")
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-md-6">
+                        <label asp-for="YeniPetAd" class="form-label small mb-1"></label>
+                        <input asp-for="YeniPetAd" class="form-control" placeholder="Örn: Boncuk" />
+                        <span asp-validation-for="YeniPetAd" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="YeniPetTur" class="form-label small mb-1"></label>
+                        <input asp-for="YeniPetTur" class="form-control" placeholder="Örn: Kedi, Köpek" />
+                        <span asp-validation-for="YeniPetTur" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <label asp-for="YeniPetIrk" class="form-label small mb-1"></label>
+                        <input asp-for="YeniPetIrk" class="form-control" placeholder="İsteğe bağlı" />
+                        <span asp-validation-for="YeniPetIrk" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="YeniPetDogumTarihi" class="form-label small mb-1"></label>
+                        <input asp-for="YeniPetDogumTarihi" class="form-control" type="date" />
+                        <span asp-validation-for="YeniPetDogumTarihi" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="YeniPetKilo" class="form-label small mb-1"></label>
+                        <input asp-for="YeniPetKilo" class="form-control" type="number" step="0.1" placeholder="Örn: 4.5" />
+                        <span asp-validation-for="YeniPetKilo" class="text-danger"></span>
+                    </div>
+                </div>
+                <small class="text-muted d-block mt-2">
+                    @(petler.Count > 0
+                        ? "Bu alanları doldurursanız yeni hayvanınız otomatik kaydedilir ve randevu onun adına oluşturulur."
+                        : "Önceden kayıtlı hayvanınız olmadığı için bu bilgiler randevu sırasında otomatik kaydedilecektir.")
+                </small>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="HizmetId" class="form-label"></label>
+                <select asp-for="HizmetId" asp-items="ViewBag.Hizmetler" class="form-select">
+                    <option value="">-- Hizmet seçiniz --</option>
+                </select>
+                <span asp-validation-for="HizmetId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="VeterinerId" class="form-label"></label>
+                <select asp-for="VeterinerId" asp-items="ViewBag.Veterinerler" class="form-select">
+                    <option value="">-- Veteriner seçiniz --</option>
+                </select>
+                <span asp-validation-for="VeterinerId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="RandevuTarihi" class="form-label"></label>
+                <input asp-for="RandevuTarihi" class="form-control" type="datetime-local"
+                       value="@(Model.RandevuTarihi?.ToString("yyyy-MM-ddTHH:mm"))" />
+                <span asp-validation-for="RandevuTarihi" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-coral">Randevu Oluştur</button>
+                <a asp-action="Index" class="btn btn-secondary">İptal</a>
+            </div>
+        </form>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="HizmetId" class="form-label"></label>
-        <select asp-for="HizmetId" asp-items="ViewBag.Hizmetler" class="form-select">
-            <option value="">-- Hizmet seçiniz --</option>
-        </select>
-        <span asp-validation-for="HizmetId" class="text-danger"></span>
+    <div class="col-lg-5">
+        <div class="card p-4 text-center">
+            <img src="~/images/kedi-kopek-2.jpg"
+                 alt="Kedi ve köpek"
+                 class="img-fluid rounded-3 mb-3 mx-auto"
+                 style="max-height: 360px; object-fit: contain;" />
+            <h5 class="vk-heading mb-2">Hızlı ve Güvenli Randevu</h5>
+            <p class="small text-muted mb-3">
+                Seçtiğiniz tarih ve saat, hekimin çalışma saatleri ve mevcut randevularla otomatik olarak kontrol edilir.
+            </p>
+            <div class="text-start small border-top pt-3 d-flex flex-column gap-2 text-muted">
+                <div><i class="bi bi-check-circle-fill text-success me-2"></i>Oluşturulan randevular <strong>Bekliyor</strong> durumunda kaydedilir.</div>
+                <div><i class="bi bi-check-circle-fill text-success me-2"></i>İlgili hekim veya yönetici onayından sonra kesinleşir.</div>
+                <div><i class="bi bi-check-circle-fill text-success me-2"></i>İlk gelişinizde hayvan kaydını buradan doğrudan oluşturabilirsiniz.</div>
+            </div>
+        </div>
     </div>
+</div>
 
-    <div class="mb-3">
-        <label asp-for="VeterinerId" class="form-label"></label>
-        <select asp-for="VeterinerId" asp-items="ViewBag.Veterinerler" class="form-select">
-            <option value="">-- Veteriner seçiniz --</option>
-        </select>
-        <span asp-validation-for="VeterinerId" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="RandevuTarihi" class="form-label"></label>
-        <input asp-for="RandevuTarihi" class="form-control" type="datetime-local"
-               value="@(Model.RandevuTarihi?.ToString("yyyy-MM-ddTHH:mm"))" />
-        <span asp-validation-for="RandevuTarihi" class="text-danger"></span>
-    </div>
-
-    <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-primary">Randevu Oluştur</button>
-        <a asp-action="Index" class="btn btn-secondary">İptal</a>
-    </div>
-</form>
-
-@* İstemci tarafı doğrulama betiklerini _Layout'taki jQuery'den sonra yükler (H06) *@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }

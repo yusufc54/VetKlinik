@@ -9,10 +9,25 @@ namespace VetKlinik.Mcp
     public class KlinikMcpAraclari
     {
         private readonly KlinikServisi _servis;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public KlinikMcpAraclari(KlinikServisi servis)
+        public KlinikMcpAraclari(KlinikServisi servis, IHttpContextAccessor httpContextAccessor)
         {
             _servis = servis;
+            _httpContextAccessor = httpContextAccessor;
+        }
+
+        private string? AktifSahipFiltresiGetir()
+        {
+            var context = _httpContextAccessor.HttpContext;
+            if (context is null)
+                return null;
+
+            var tumVeriyiGorebilir = context.Items["McpTumVeriyiGorebilir"] is true;
+            if (tumVeriyiGorebilir)
+                return null;
+
+            return context.Items["McpUserId"] as string;
         }
 
         [McpServerTool(Name = "uygun_saatler")]
@@ -35,13 +50,14 @@ namespace VetKlinik.Mcp
         }
 
         [McpServerTool(Name = "asi_takvimi")]
-        [Description("Verilen evcil hayvanın geçmiş ve yaklaşan aşı kayıtlarını döndürür.")]
+        [Description("Verilen evcil hayvanın geçmiş ve yaklaşan aşı kayıtlarını döndürür. Üyeler yalnızca kendi hayvanlarının kayıtlarını görebilir.")]
         public async Task<string> AsiTakvimi(
             [Description("Evcil hayvanın adı (örn: Pamuk)")] string hayvanAdi)
         {
-            var rapor = await _servis.AsiTakvimiAdaGoreGetirAsync(hayvanAdi);
+            var sahipId = AktifSahipFiltresiGetir();
+            var rapor = await _servis.AsiTakvimiAdaGoreGetirAsync(hayvanAdi, sahipId);
             if (rapor is null)
-                return $"'{hayvanAdi}' isimli evcil hayvan bulunamadı.";
+                return $"'{hayvanAdi}' isimli ve size ait bir evcil hayvan bulunamadı.";
 
             return JsonSerializer.Serialize(rapor, new JsonSerializerOptions { WriteIndented = true });
         }
@@ -57,7 +73,8 @@ namespace VetKlinik.Mcp
             if (!DateTime.TryParse(tarihSaat, out var parsedTarih))
                 return "Geçersiz tarih/saat formatı. Örnek: 2026-12-20T10:30";
 
-            var (_, mesaj, _) = await _servis.RandevuOlusturAsync(petId, hizmetId, veterinerId, parsedTarih);
+            var sahipId = AktifSahipFiltresiGetir();
+            var (_, mesaj, _) = await _servis.RandevuOlusturAsync(petId, hizmetId, veterinerId, parsedTarih, sahipId);
             return mesaj;
         }
     }

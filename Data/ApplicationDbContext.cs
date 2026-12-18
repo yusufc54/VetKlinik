@@ -52,7 +52,7 @@ namespace VetKlinik.Data
             // Randevu -> Hizmet (1-N): Randevusu olan hizmet silinemez (RESTRICT)
             modelBuilder.Entity<Randevu>()
                 .HasOne(r => r.Hizmet)
-                .WithMany()
+                .WithMany(h => h.Randevular)
                 .HasForeignKey(r => r.HizmetId)
                 .OnDelete(DeleteBehavior.Restrict);
 

@@ -1,18 +1,57 @@
 ﻿@model VetKlinik.Models.Hizmet
+
 @{
     ViewData["Title"] = Model.Ad;
 }
 
-<div class="card shadow-sm mt-4">
-    <div class="card-header bg-primary text-white">
-        <h3 class="mb-0">@Model.Ad</h3>
+<div class="mb-3">
+    <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-secondary">← Ana Sayfaya Dön</a>
+    <a asp-controller="Hizmet" asp-action="Index" class="btn btn-sm btn-outline-primary">Tüm Hizmetler</a>
+</div>
+
+<div class="card p-4 p-md-5" style="max-width: 720px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+        <div>
+            <h2 class="vk-heading mb-1">@Model.Ad</h2>
+            <p class="text-muted mb-0">
+                @(string.IsNullOrWhiteSpace(Model.Aciklama)
+                    ? "Uzman veteriner hekimlerimiz tarafından uygulanan klinik hizmet."
+                    : Model.Aciklama)
+            </p>
+        </div>
+        <span class="vk-time-badge text-nowrap">
+            <i class="bi bi-stopwatch me-1"></i>@Model.SureDakika dk
+        </span>
     </div>
-    <div class="card-body">
-        <p class="lead">@Model.Aciklama</p>
-        <ul class="list-group list-group-flush mb-3">
-            <li class="list-group-item"><strong>İşlem Süresi:</strong> @Model.SureDakika Dakika</li>
-            <li class="list-group-item"><strong>Ücret:</strong> @Model.Ucret.ToString("0.00") TL</li>
-        </ul>
-        <a asp-controller="Hizmet" asp-action="Index" class="btn btn-secondary">← Hizmetlere Dön</a>
+
+    <div class="d-flex justify-content-between align-items-center py-3 my-3 border-top border-bottom">
+        <span class="text-muted fw-semibold">Hizmet Ücreti</span>
+        <span class="vk-price-tag fs-3">@Model.Ucret.ToString("N2") ₺</span>
+    </div>
+
+    @if (Model.Veterinerler.Count > 0)
+    {
+        <div class="mb-4">
+            <div class="small text-muted fw-semibold mb-2">Bu Hizmeti Veren Hekimler</div>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var v in Model.Veterinerler)
+                {
+                    <a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@v.Id"
+                       class="vk-soft-badge text-decoration-none">
+                        <i class="bi bi-person-badge me-1"></i>@v.AdSoyad
+                    </a>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Randevu" asp-action="Ekle" class="btn btn-coral px-4">
+            <i class="bi bi-calendar-plus me-2"></i>Bu Hizmetten Randevu Al
+        </a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-primary">Düzenle</a>
+        }
     </div>
 </div>

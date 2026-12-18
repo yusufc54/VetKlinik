@@ -2,31 +2,23 @@
 @inject SignInManager<IdentityUser> SignInManager
 @inject UserManager<IdentityUser> UserManager
 
-<ul class="navbar-nav flex-row align-items-center gap-2">
+<div class="vk-user-box">
 @if (SignInManager.IsSignedIn(User))
 {
-    <li class="nav-item">
-        <span class="vet-user-chip" title="Giriş yapıldı">
-            <i class="bi bi-person-circle text-success"></i>
-            <span>@User.Identity?.Name</span>
-        </span>
-    </li>
-    <li class="nav-item">
-        <form class="m-0" method="post" asp-controller="Hesap" asp-action="Cikis">
-            @Html.AntiForgeryToken()
-            <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">
-                <i class="bi bi-box-arrow-right me-1"></i>Çıkış
-            </button>
-        </form>
-    </li>
+    <div class="vk-user-pill" title="Aktif hesap">
+        <i class="bi bi-person-circle text-warning"></i>
+        <span>@User.Identity?.Name</span>
+    </div>
+    <form class="m-0" method="post" asp-controller="Hesap" asp-action="Cikis">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-sm btn-coral w-100">
+            <i class="bi bi-box-arrow-right me-1"></i>Çıkış Yap
+        </button>
+    </form>
 }
 else
 {
-    <li class="nav-item">
-        <a class="btn btn-sm btn-outline-primary text-nowrap" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
-    </li>
-    <li class="nav-item">
-        <a class="btn btn-sm btn-primary text-nowrap" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a>
-    </li>
+    <a class="btn btn-sm btn-coral w-100" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+    <a class="btn btn-sm btn-outline-light w-100" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a>
 }
-</ul>
+</div>

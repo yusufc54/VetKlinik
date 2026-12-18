@@ -20,10 +20,23 @@ namespace VetKlinik.Controllers
         public async Task<IActionResult> Index()
         {
             var hizmetler = await _db.Hizmetler
-                .OrderBy(h => h.Ad)
+                .OrderBy(h => h.Id)
                 .ToListAsync();
 
             return View(hizmetler);
+        }
+
+        // GET: /Hizmet/Detay/4 (Herkese açık)
+        public async Task<IActionResult> Detay(int id)
+        {
+            var hizmet = await _db.Hizmetler
+                .Include(h => h.Veterinerler)
+                .FirstOrDefaultAsync(h => h.Id == id);
+
+            if (hizmet is null)
+                return NotFound();
+
+            return View(hizmet);
         }
 
         // GET: /Hizmet/Ekle
@@ -43,18 +56,18 @@ namespace VetKlinik.Controllers
             if (!ModelState.IsValid)
                 return View(girdi);
 
-            var yeniHizmet = new Hizmet
+            var hizmet = new Hizmet
             {
                 Ad = girdi.Ad,
                 Aciklama = girdi.Aciklama,
-                SureDakika = girdi.SureDakika!.Value,
-                Ucret = girdi.Ucret!.Value
+                SureDakika = girdi.SureDakika ?? 0,
+                Ucret = girdi.Ucret ?? 0m
             };
 
-            _db.Hizmetler.Add(yeniHizmet);
+            _db.Hizmetler.Add(hizmet);
             await _db.SaveChangesAsync();
 
-            TempData["Mesaj"] = "Hizmet başarıyla eklendi.";
+            TempData["Mesaj"] = "Hizmet eklendi.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -91,18 +104,18 @@ namespace VetKlinik.Controllers
             if (!ModelState.IsValid)
                 return View(girdi);
 
-            var hizmet = await _db.Hizmetler.FindAsync(id);
-            if (hizmet is null)
+            var mevcut = await _db.Hizmetler.FindAsync(id);
+            if (mevcut is null)
                 return NotFound();
 
-            hizmet.Ad = girdi.Ad;
-            hizmet.Aciklama = girdi.Aciklama;
-            hizmet.SureDakika = girdi.SureDakika!.Value;
-            hizmet.Ucret = girdi.Ucret!.Value;
+            mevcut.Ad = girdi.Ad;
+            mevcut.Aciklama = girdi.Aciklama;
+            mevcut.SureDakika = girdi.SureDakika ?? 0;
+            mevcut.Ucret = girdi.Ucret ?? 0m;
 
             await _db.SaveChangesAsync();
 
-            TempData["Mesaj"] = "Hizmet başarıyla güncellendi.";
+            TempData["Mesaj"] = "Hizmet güncellendi.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -116,9 +129,8 @@ namespace VetKlinik.Controllers
             if (hizmet is null)
                 return NotFound();
 
-            // Randevusu olan hizmet (RESTRICT kuralı gereği) silinemez.
-            var randevuVarMi = await _db.Randevular.AnyAsync(r => r.HizmetId == id);
-            if (randevuVarMi)
+            bool bagliRandevuVar = await _db.Randevular.AnyAsync(r => r.HizmetId == id);
+            if (bagliRandevuVar)
             {
                 TempData["Hata"] = "Bu hizmete bağlı randevular bulunduğu için silinemez.";
                 return RedirectToAction(nameof(Index));

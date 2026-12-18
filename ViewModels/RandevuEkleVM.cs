@@ -4,16 +4,33 @@ namespace VetKlinik.ViewModels
 {
     /// <summary>
     /// Yeni randevu formundan alınacak alanları taşıyan ViewModel.
-    /// Entity yerine ViewModel kullanmak over-posting saldırılarını önler (H04).
-    /// Durum ve Ucret alanları burada bilerek yoktur; bunları sunucu belirler.
+    /// Entity yerine ViewModel kullanmak over-posting saldırılarını önler.
+    /// Kullanıcı ister kayıtlı hayvan seçer, ister aynı formdan yeni hayvan ekleyebilir.
     /// </summary>
     public class RandevuEkleVM
     {
-        // Değer tiplerinde (int, DateTime) [Required]'ın çalışması için nullable (?) olmalıdır.
-        // Yoksa boş gönderimde Model Binding İngilizce hata üretir (H06).
-        [Required(ErrorMessage = "{0} seçilmelidir.")]
-        [Display(Name = "Evcil Hayvan")]
+        [Display(Name = "Kayıtlı Evcil Hayvan")]
         public int? PetId { get; set; }
+
+        [StringLength(80, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
+        [Display(Name = "Hayvan Adı")]
+        public string? YeniPetAd { get; set; }
+
+        [StringLength(50, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
+        [Display(Name = "Tür")]
+        public string? YeniPetTur { get; set; }
+
+        [StringLength(80, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
+        [Display(Name = "Irk")]
+        public string? YeniPetIrk { get; set; }
+
+        [DataType(DataType.Date)]
+        [Display(Name = "Doğum Tarihi")]
+        public DateTime? YeniPetDogumTarihi { get; set; }
+
+        [Range(0.1, 200, ErrorMessage = "{0} 0.1 ile 200 kg arasında olmalıdır.")]
+        [Display(Name = "Kilo (kg)")]
+        public double? YeniPetKilo { get; set; }
 
         [Required(ErrorMessage = "{0} seçilmelidir.")]
         [Display(Name = "Hizmet")]

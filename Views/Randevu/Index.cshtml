@@ -4,7 +4,8 @@
 @{
     ViewData["Title"] = "Randevular";
     bool yonetebilir = User.IsInRole("Admin") || User.IsInRole("Veteriner");
-    bool olusturabilir = User.IsInRole("Admin") || User.IsInRole("Uye");
+    bool olusturabilir = User.IsInRole("Admin") || User.IsInRole("Veteriner") || User.IsInRole("Uye");
+    bool silebilir = User.IsInRole("Admin") || User.IsInRole("Uye");
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -83,7 +84,7 @@ else
                                 @(string.IsNullOrWhiteSpace(r.MuayeneNotu) ? "Not Gir" : "Notu Düzenle")
                             </a>
                         }
-                        @if (olusturabilir)
+                        @if (silebilir)
                         {
                             <form asp-action="Sil" method="post" class="d-inline"
                                   onsubmit="return confirm('Bu randevuyu silmek istediğinize emin misiniz?');">

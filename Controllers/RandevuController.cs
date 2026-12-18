@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Services;
 using VetKlinik.ViewModels;
 
 namespace VetKlinik.Controllers
@@ -14,11 +15,16 @@ namespace VetKlinik.Controllers
     {
         private readonly ApplicationDbContext _db;
         private readonly UserManager<IdentityUser> _userManager;
+        private readonly KlinikServisi _klinikServisi;
 
-        public RandevuController(ApplicationDbContext db, UserManager<IdentityUser> userManager)
+        public RandevuController(
+            ApplicationDbContext db,
+            UserManager<IdentityUser> userManager,
+            KlinikServisi klinikServisi)
         {
             _db = db;
             _userManager = userManager;
+            _klinikServisi = klinikServisi;
         }
 
         // GET: /Randevu
@@ -50,7 +56,7 @@ namespace VetKlinik.Controllers
 
         // GET: /Randevu/Ekle
         [HttpGet]
-        [Authorize(Roles = "Admin,Uye")]
+        [Authorize(Roles = "Admin,Veteriner,Uye")]
         public async Task<IActionResult> Ekle()
         {
             await SecenekleriDoldurAsync();
@@ -63,91 +69,31 @@ namespace VetKlinik.Controllers
         // POST: /Randevu/Ekle
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin,Uye")]
+        [Authorize(Roles = "Admin,Veteriner,Uye")]
         public async Task<IActionResult> Ekle(RandevuEkleVM girdi)
         {
-            if (girdi.RandevuTarihi.HasValue && girdi.RandevuTarihi.Value <= DateTime.Now)
+            bool yeniPetGirildi = !string.IsNullOrWhiteSpace(girdi.YeniPetAd)
+                                  || !string.IsNullOrWhiteSpace(girdi.YeniPetTur)
+                                  || !string.IsNullOrWhiteSpace(girdi.YeniPetIrk)
+                                  || girdi.YeniPetDogumTarihi.HasValue
+                                  || girdi.YeniPetKilo.HasValue;
+
+            // Kayıtlı hayvan seçilmediyse veya yeni hayvan alanlarından biri doldurulduysa yeni hayvan kaydı oluştur.
+            bool yeniPetOlusturulacak = !girdi.PetId.HasValue || yeniPetGirildi;
+
+            if (!girdi.PetId.HasValue && !yeniPetGirildi)
             {
-                ModelState.AddModelError(nameof(girdi.RandevuTarihi), "Randevu tarihi geçmiş bir zaman olamaz.");
+                ModelState.AddModelError(nameof(girdi.PetId), "Kayıtlı bir evcil hayvan seçin veya aşağıdan yeni hayvan bilgisi girin.");
+            }
+            else if (yeniPetOlusturulacak &&
+                     (string.IsNullOrWhiteSpace(girdi.YeniPetAd) || string.IsNullOrWhiteSpace(girdi.YeniPetTur)))
+            {
+                ModelState.AddModelError(string.Empty, "Yeni evcil hayvan eklemek için en az Hayvan Adı ve Tür alanlarını doldurmalısınız.");
             }
 
-            var userId = _userManager.GetUserId(User);
-            Pet? pet = null;
-            Hizmet? hizmet = null;
-            Veteriner? veteriner = null;
-
-            if (girdi.PetId.HasValue)
+            if (girdi.YeniPetDogumTarihi.HasValue && girdi.YeniPetDogumTarihi.Value > DateTime.Today)
             {
-                pet = await _db.Petler.FindAsync(girdi.PetId.Value);
-                if (pet is null)
-                {
-                    ModelState.AddModelError(nameof(girdi.PetId), "Seçilen evcil hayvan bulunamadı.");
-                }
-                else if (!User.IsInRole("Admin") && pet.SahipId != userId)
-                {
-                    return Forbid();
-                }
-            }
-
-            if (girdi.HizmetId.HasValue)
-            {
-                hizmet = await _db.Hizmetler.FindAsync(girdi.HizmetId.Value);
-                if (hizmet is null)
-                {
-                    ModelState.AddModelError(nameof(girdi.HizmetId), "Seçilen hizmet bulunamadı.");
-                }
-            }
-
-            if (girdi.VeterinerId.HasValue)
-            {
-                veteriner = await _db.Veterinerler
-                    .Include(v => v.Hizmetler)
-                    .FirstOrDefaultAsync(v => v.Id == girdi.VeterinerId.Value);
-
-                if (veteriner is null)
-                {
-                    ModelState.AddModelError(nameof(girdi.VeterinerId), "Seçilen veteriner bulunamadı.");
-                }
-                else if (hizmet is not null && veteriner.Hizmetler.Any() && !veteriner.Hizmetler.Any(h => h.Id == hizmet.Id))
-                {
-                    ModelState.AddModelError(nameof(girdi.VeterinerId), "Seçilen veteriner bu hizmeti vermiyor.");
-                }
-            }
-
-            if (veteriner is not null && hizmet is not null && girdi.RandevuTarihi.HasValue && ModelState.IsValid)
-            {
-                var baslangic = girdi.RandevuTarihi.Value;
-                var bitis = baslangic.AddMinutes(hizmet.SureDakika);
-
-                if (baslangic.TimeOfDay < veteriner.BaslangicSaati || bitis.TimeOfDay > veteriner.BitisSaati)
-                {
-                    ModelState.AddModelError(
-                        nameof(girdi.RandevuTarihi),
-                        $"Seçilen hekim yalnızca {veteriner.BaslangicSaati:hh\\:mm} - {veteriner.BitisSaati:hh\\:mm} saatleri arasında çalışıyor.");
-                }
-                else
-                {
-                    var ayniGunRandevular = await _db.Randevular
-                        .Where(r =>
-                            r.VeterinerId == veteriner.Id &&
-                            r.Durum != RandevuDurumu.Reddedildi &&
-                            r.RandevuTarihi.Date == baslangic.Date)
-                        .ToListAsync();
-
-                    var cakismaVar = ayniGunRandevular.Any(r =>
-                    {
-                        var rBas = r.RandevuTarihi;
-                        var rBit = r.RandevuTarihi.AddMinutes(r.SureDakika);
-                        return baslangic < rBit && bitis > rBas;
-                    });
-
-                    if (cakismaVar)
-                    {
-                        ModelState.AddModelError(
-                            nameof(girdi.RandevuTarihi),
-                            "Seçilen tarih ve saatte hekimin başka bir randevusu bulunuyor.");
-                    }
-                }
+                ModelState.AddModelError(nameof(girdi.YeniPetDogumTarihi), "Doğum tarihi bugünden ileri olamaz.");
             }
 
             if (!ModelState.IsValid)
@@ -156,21 +102,50 @@ namespace VetKlinik.Controllers
                 return View(girdi);
             }
 
-            var yeniRandevu = new Randevu
+            var userId = _userManager.GetUserId(User);
+            int seciliPetId;
+
+            if (!yeniPetOlusturulacak && girdi.PetId.HasValue)
             {
-                PetId = girdi.PetId!.Value,
-                HizmetId = girdi.HizmetId!.Value,
-                VeterinerId = girdi.VeterinerId!.Value,
-                RandevuTarihi = girdi.RandevuTarihi!.Value,
-                SureDakika = hizmet!.SureDakika,
-                Ucret = hizmet.Ucret,
-                Durum = RandevuDurumu.Bekliyor
-            };
+                seciliPetId = girdi.PetId.Value;
+            }
+            else
+            {
+                // Yeni hayvan bilgisini randevu esnasında otomatik kaydet.
+                var yeniPet = new Pet
+                {
+                    Ad = girdi.YeniPetAd!.Trim(),
+                    Tur = girdi.YeniPetTur!.Trim(),
+                    Irk = string.IsNullOrWhiteSpace(girdi.YeniPetIrk) ? null : girdi.YeniPetIrk.Trim(),
+                    DogumTarihi = girdi.YeniPetDogumTarihi,
+                    Kilo = girdi.YeniPetKilo,
+                    SahipId = userId
+                };
 
-            _db.Randevular.Add(yeniRandevu);
-            await _db.SaveChangesAsync();
+                _db.Petler.Add(yeniPet);
+                await _db.SaveChangesAsync();
+                seciliPetId = yeniPet.Id;
+            }
 
-            TempData["Mesaj"] = "Randevunuz oluşturuldu ve onay bekliyor.";
+            var sahipId = (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                ? null
+                : userId;
+
+            var sonuc = await _klinikServisi.RandevuOlusturAsync(
+                seciliPetId,
+                girdi.HizmetId!.Value,
+                girdi.VeterinerId!.Value,
+                girdi.RandevuTarihi!.Value,
+                sahipId);
+
+            if (!sonuc.Basarili)
+            {
+                ModelState.AddModelError(string.Empty, sonuc.Mesaj);
+                await SecenekleriDoldurAsync();
+                return View(girdi);
+            }
+
+            TempData["Mesaj"] = sonuc.Mesaj;
             return RedirectToAction(nameof(Index));
         }
 
@@ -273,7 +248,7 @@ namespace VetKlinik.Controllers
             var userId = _userManager.GetUserId(User);
             var petSorgu = _db.Petler.AsQueryable();
 
-            if (!User.IsInRole("Admin"))
+            if (!User.IsInRole("Admin") && !User.IsInRole("Veteriner"))
             {
                 petSorgu = petSorgu.Where(p => p.SahipId == userId);
             }

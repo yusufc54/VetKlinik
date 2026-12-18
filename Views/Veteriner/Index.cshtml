@@ -2,37 +2,86 @@
 
 @{
     ViewData["Title"] = "Veteriner Hekimler";
+    bool adminMi = User.IsInRole("Admin");
 }
 
-<h2>Veteriner Hekimler</h2>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="mb-1">Veteriner Hekimlerimiz</h2>
+        <p class="text-muted small mb-0">Uzman kadromuzun çalışma saatlerini ve verdiği hizmetleri inceleyin.</p>
+    </div>
+    @if (adminMi)
+    {
+        <a asp-action="Ekle" class="btn btn-coral">+ Yeni Veteriner Ekle</a>
+    }
+</div>
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Ad Soyad</th>
-            <th>Uzmanlık Alanı</th>
-            <th>Çalışma Saatleri</th>
-            <th>Verebildiği Hizmetler</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var v in Model)
-        {
-            <tr>
-                <td>@v.AdSoyad</td>
-                <td>@v.UzmanlikAlani</td>
-                @* TimeSpan saatlerini '09:00 - 17:00' biçiminde yazdırıyoruz *@
-                <td>@v.BaslangicSaati.ToString(@"hh\:mm") - @v.BitisSaati.ToString(@"hh\:mm")</td>
-                <td>
-                    @(v.Hizmetler.Count > 0
-                        ? string.Join(", ", v.Hizmetler.Select(h => h.Ad))
-                        : "Henüz atanmadı")
-                </td>
-                <td>
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<div class="row g-3">
+    @foreach (var v in Model)
+    {
+        var parcalar = v.AdSoyad
+            .Replace("Dr.", "", StringComparison.OrdinalIgnoreCase)
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var basHarfler = parcalar.Length >= 2
+            ? $"{parcalar[0][0]}{parcalar[^1][0]}".ToUpperInvariant()
+            : (v.AdSoyad.Length > 0 ? v.AdSoyad[..1].ToUpperInvariant() : "V");
+
+        <div class="col-md-6">
+            <div class="card vk-entity-card h-100 p-4 d-flex flex-column">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="vk-avatar">@basHarfler</div>
+                    <div>
+                        <h5 class="vk-heading mb-1">@v.AdSoyad</h5>
+                        <div class="text-muted small">@v.UzmanlikAlani</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <span class="vk-time-badge">
+                        <i class="bi bi-clock me-1"></i>@v.BaslangicSaati.ToString(@"hh\:mm") – @v.BitisSaati.ToString(@"hh\:mm")
+                    </span>
+                </div>
+
+                <div class="mb-4">
+                    <div class="small text-muted fw-semibold mb-2">Verebildiği Hizmetler</div>
+                    @if (v.Hizmetler.Count > 0)
+                    {
+                        <div class="d-flex flex-wrap gap-1">
+                            @foreach (var h in v.Hizmetler)
+                            {
+                                <span class="vk-soft-badge">@h.Ad</span>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <span class="small text-muted">Henüz hizmet atanmadı.</span>
+                    }
+                </div>
+
+                <div class="mt-auto pt-3 border-top d-flex flex-wrap gap-2">
                     <a asp-action="Detay" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Detay</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                    <a asp-controller="Randevu" asp-action="Ekle" class="btn btn-sm btn-coral">Randevu Al</a>
+                    @if (adminMi)
+                    {
+                        <a asp-action="Duzenle" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary ms-auto">Düzenle</a>
+                        <form asp-action="Sil" method="post" class="d-inline"
+                              onsubmit="return confirm('Bu veteriner hekimi silmek istediğinize emin misiniz?');">
+                            <input type="hidden" name="id" value="@v.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

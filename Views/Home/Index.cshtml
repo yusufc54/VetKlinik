@@ -2,123 +2,97 @@
     ViewData["Title"] = "Ana Sayfa";
 }
 
-@* Hero Bölümü *@
-<section class="vet-hero mb-5">
-    <div class="row align-items-center g-4 position-relative" style="z-index: 1;">
-        <div class="col-lg-8">
-            <span class="vet-hero-badge mb-3">
-                <i class="bi bi-shield-check"></i> Güvenilir Veteriner Kliniği &amp; Online Takip
+<section class="vk-hero mb-4">
+    <div class="row align-items-center g-4 position-relative">
+        <div class="col-lg-7">
+            <span class="vk-hero-badge mb-3">
+                <i class="bi bi-patch-check-fill text-warning"></i> Modern Veteriner Kliniği &amp; Takip Sistemi
             </span>
-            <h1 class="display-5 fw-bold mb-3">
-                Minik Dostlarınız İçin Modern Sağlık ve Randevu Yönetimi
+            <h1 class="mb-3">
+                Minik Dostlarınız İçin Sıcak, Güvenli ve Kolay Bakım
             </h1>
-            <p class="lead mb-4 opacity-75">
-                Uzman veteriner hekimlerimizden kolayca online randevu alın, evcil hayvanlarınızın
-                aşı takvimini ve muayene geçmişini tek ekrandan güvenle takip edin.
+            <p class="mb-4 opacity-90" style="max-width: 54ch;">
+                Uzman hekimlerimizden çakışmasız online randevu alın, aşı takvimini düzenli izleyin
+                ve tüm muayene geçmişine tek yerden ulaşın.
             </p>
-            <div class="d-flex flex-wrap gap-3">
-                <a asp-controller="Randevu" asp-action="Ekle" class="btn btn-light btn-lg text-dark px-4">
-                    <i class="bi bi-calendar-plus me-2"></i>Randevu Al
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Randevu" asp-action="Ekle" class="btn btn-coral btn-lg px-4">
+                    <i class="bi bi-calendar-plus me-2"></i>Hemen Randevu Al
                 </a>
-                <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
-                    <i class="bi bi-list-check me-2"></i>Hizmetlerimiz
+                <a asp-controller="Veteriner" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
+                    Hekimlerimiz
                 </a>
             </div>
         </div>
-        <div class="col-lg-4 text-center d-none d-lg-block">
-            <div class="bg-white bg-opacity-10 border border-white border-opacity-25 rounded-4 p-4">
-                <i class="bi bi-heart-pulse display-1 text-white"></i>
-                <h5 class="mt-3 fw-bold mb-1">Online Klinik</h5>
-                <p class="small mb-0 opacity-75">Anlık müsaitlik kontrolü &amp; aşı hatırlatma</p>
+        <div class="col-lg-5">
+            <div class="position-relative">
+                <img src="~/images/kedi-kopek.jpg"
+                     alt="Kedi ve köpek"
+                     class="img-fluid rounded-4 shadow-lg w-100"
+                     style="height: 300px; object-fit: cover; object-position: center; border: 3px solid rgba(255,255,255,0.3);" />
+                <div class="vk-hero-info-card mt-3 py-2 px-3 d-flex justify-content-center align-items-center small">
+                    <span><i class="bi bi-clock text-warning me-1"></i> Pzt–Cmt: 09:00–18:00</span>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
-@* Özellik Kartları *@
-<section class="mb-5">
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="card h-100 p-4 vet-hover-card">
-                <div class="vet-icon-box mb-3"><i class="bi bi-calendar2-check"></i></div>
-                <h5 class="fw-bold">Çakışmasız Online Randevu</h5>
-                <p class="text-muted mb-0">
-                    Hekim mesai saatleri ve hizmet süreleri dikkate alınarak anında uygun saatleri görün ve randevunuzu oluşturun.
-                </p>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100 p-4 vet-hover-card">
-                <div class="vet-icon-box mb-3"><i class="bi bi-eyedropper"></i></div>
-                <h5 class="fw-bold">Dijital Aşı Takvimi</h5>
-                <p class="text-muted mb-0">
-                    Evcil hayvanlarınızın yapılan tüm aşılarını ve yaklaşan doz tarihlerini eksiksiz olarak kayıt altında tutun.
-                </p>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100 p-4 vet-hover-card">
-                <div class="vet-icon-box mb-3"><i class="bi bi-robot"></i></div>
-                <h5 class="fw-bold">Yapay Zekâ (MCP) Desteği</h5>
-                <p class="text-muted mb-0">
-                    Entegre MCP sunucusu sayesinde uyumlu asistanlarla uygun saatleri sorgulayın, aşı takvimini öğrenin ve randevu alın.
-                </p>
-            </div>
-        </div>
-    </div>
-</section>
-
-@* Öne Çıkan Hizmetler *@
-<section class="mb-5">
-    <div class="d-flex justify-content-between align-items-end mb-3">
-        <div>
-            <h3 class="fw-bold mb-1">Kliniğimizde Neler Sunuyoruz?</h3>
-            <p class="text-muted mb-0">Her yaştan kedi, köpek ve egzotik dostlarınız için kapsamlı bakım.</p>
-        </div>
-        <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-primary btn-sm">Tümünü Gör →</a>
+<section class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Hizmetlerimiz</h3>
+        <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-primary btn-sm">
+            Tümünü Gör →
+        </a>
     </div>
     <div class="row g-3">
         <div class="col-sm-6 col-lg-3">
-            <div class="card p-3 h-100 vet-hover-card text-center">
-                <i class="bi bi-clipboard2-pulse fs-2 text-success mb-2"></i>
-                <h6 class="fw-bold mb-1">Genel Muayene</h6>
-                <p class="small text-muted mb-0">Detaylı fiziksel kontrol ve teşhis.</p>
-            </div>
+            <a asp-controller="Hizmet" asp-action="Detay" asp-route-id="1" class="vk-service-card">
+                <div class="vk-icon-circle vk-icon-green"><i class="bi bi-clipboard2-pulse-fill"></i></div>
+                <h5 class="vk-heading fs-6 mb-1">Genel Muayene</h5>
+                <p class="small text-muted mb-0">Kapsamlı kontrol, teşhis ve muayene notları.</p>
+            </a>
         </div>
         <div class="col-sm-6 col-lg-3">
-            <div class="card p-3 h-100 vet-hover-card text-center">
-                <i class="bi bi-shield-plus fs-2 text-primary mb-2"></i>
-                <h6 class="fw-bold mb-1">Aşı &amp; Koruyucu Hekimlik</h6>
-                <p class="small text-muted mb-0">Düzenli aşılama ve parazit takibi.</p>
-            </div>
+            <a asp-controller="Hizmet" asp-action="Detay" asp-route-id="2" class="vk-service-card">
+                <div class="vk-icon-circle vk-icon-coral"><i class="bi bi-eyedropper"></i></div>
+                <h5 class="vk-heading fs-6 mb-1">Aşı Uygulaması</h5>
+                <p class="small text-muted mb-0">Rutin koruyucu aşılar ve sonraki doz takibi.</p>
+            </a>
         </div>
         <div class="col-sm-6 col-lg-3">
-            <div class="card p-3 h-100 vet-hover-card text-center">
-                <i class="bi bi-bandaid fs-2 text-danger mb-2"></i>
-                <h6 class="fw-bold mb-1">Cerrahi &amp; Tedavi</h6>
-                <p class="small text-muted mb-0">Uzman hekimler eşliğinde güvenli operasyonlar.</p>
-            </div>
+            <a asp-controller="Hizmet" asp-action="Detay" asp-route-id="3" class="vk-service-card">
+                <div class="vk-icon-circle vk-icon-blue"><i class="bi bi-bandaid-fill"></i></div>
+                <h5 class="vk-heading fs-6 mb-1">Diş Temizliği</h5>
+                <p class="small text-muted mb-0">Uzman hekimlerle ultrasonik temizlik ve bakım.</p>
+            </a>
         </div>
         <div class="col-sm-6 col-lg-3">
-            <div class="card p-3 h-100 vet-hover-card text-center">
-                <i class="bi bi-stars fs-2 text-warning mb-2"></i>
-                <h6 class="fw-bold mb-1">Tıraş &amp; Bakım</h6>
-                <p class="small text-muted mb-0">Hijyenik tüy kesimi, banyo ve diş bakımı.</p>
-            </div>
+            <a asp-controller="Hizmet" asp-action="Detay" asp-route-id="4" class="vk-service-card">
+                <div class="vk-icon-circle vk-icon-amber"><i class="bi bi-stars"></i></div>
+                <h5 class="vk-heading fs-6 mb-1">Tıraş ve Bakım</h5>
+                <p class="small text-muted mb-0">Hijyenik tüy kesimi, banyo ve tırnak bakımı.</p>
+            </a>
         </div>
     </div>
 </section>
 
-@* Alt Çağrı (CTA) Kartı *@
-<section class="card p-4 p-md-5 bg-white text-center">
-    <h4 class="fw-bold mb-2">Dostunuzun Kontrol Zamanı Geldi mi?</h4>
-    <p class="text-muted mb-4">Uzman hekim kadromuzu inceleyin veya birkaç tıkla randevunuzu hemen planlayın.</p>
-    <div class="d-flex justify-content-center flex-wrap gap-2">
-        <a asp-controller="Veteriner" asp-action="Index" class="btn btn-outline-primary px-4">
-            <i class="bi bi-people me-1"></i> Hekimlerimiz
-        </a>
-        <a asp-controller="Randevu" asp-action="Ekle" class="btn btn-primary px-4">
-            <i class="bi bi-calendar-event me-1"></i> Hemen Randevu Al
-        </a>
+<section class="vk-cta-box overflow-hidden p-0">
+    <div class="row g-0 align-items-center">
+        <div class="col-md-5">
+            <img src="~/images/kopek-cinsleri.jpg"
+                 alt="Farklı köpek ırkları"
+                 class="img-fluid w-100 h-100"
+                 style="min-height: 230px; max-height: 260px; object-fit: cover; object-position: center;" />
+        </div>
+        <div class="col-md-7 p-4 p-lg-5">
+            <h4 class="mb-2">Kayıtlı hayvanınız olmasa bile hemen randevu alabilirsiniz</h4>
+            <p class="text-muted mb-3">
+                Her ırktan ve yaştan dostunuz için randevu ekranından yeni evcil hayvan bilgisini girmeniz yeterli; sistem kaydını otomatik oluşturur.
+            </p>
+            <a asp-controller="Randevu" asp-action="Ekle" class="btn btn-coral px-4 py-2">
+                Randevu Oluştur →
+            </a>
+        </div>
     </div>
 </section>

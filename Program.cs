@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
@@ -6,6 +7,7 @@ using VetKlinik.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpContextAccessor();
 
 // SQLite veritabanı bağlantısı
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -42,6 +44,7 @@ builder.Services
     .AddMcpServer()
     .WithHttpTransport()
     .WithToolsFromAssembly();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -66,5 +69,65 @@ app.MapControllerRoute(
 
 // Uygulama her başladığında roller ve başlangıç hesapları yoksa oluşturulur.
 await Kimlik.BaslatAsync(app.Services);
+
+// MCP ucunu API Key (X-API-KEY header) ile koruyoruz ve isteği yapan kullanıcıyı belirliyoruz.
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/mcp"))
+    {
+        context.Response.Headers["Access-Control-Allow-Origin"] = "*";
+        context.Response.Headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-API-KEY, X-USER-EMAIL, mcp-protocol-version, Mcp-Session-Id";
+        context.Response.Headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS";
+
+        if (HttpMethods.IsOptions(context.Request.Method))
+        {
+            context.Response.StatusCode = StatusCodes.Status204NoContent;
+            return;
+        }
+
+        var beklenenAnahtar = builder.Configuration["McpApiKey"];
+        if (string.IsNullOrEmpty(beklenenAnahtar) ||
+            !context.Request.Headers.TryGetValue("X-API-KEY", out var gelenAnahtar) ||
+            gelenAnahtar != beklenenAnahtar)
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            context.Response.ContentType = "text/plain; charset=utf-8";
+            await context.Response.WriteAsync("Yetkisiz erişim: Geçerli bir X-API-KEY gerekli.");
+            return;
+        }
+
+        var userManager = context.RequestServices.GetRequiredService<UserManager<IdentityUser>>();
+        IdentityUser? kullanici = null;
+
+        // 1. Tarayıcı oturumu varsa oradan al, 2. Yoksa X-USER-EMAIL header'ından bul.
+        var aktifUserId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!string.IsNullOrEmpty(aktifUserId))
+        {
+            kullanici = await userManager.FindByIdAsync(aktifUserId);
+        }
+        else if (context.Request.Headers.TryGetValue("X-USER-EMAIL", out var userEmail) &&
+                 !string.IsNullOrWhiteSpace(userEmail))
+        {
+            kullanici = await userManager.FindByEmailAsync(userEmail.ToString().Trim());
+        }
+
+        if (kullanici is null)
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            context.Response.ContentType = "text/plain; charset=utf-8";
+            await context.Response.WriteAsync("Yetkisiz erişim: Geçerli bir X-USER-EMAIL header'ı gerekli.");
+            return;
+        }
+
+        var adminVeyaVetMi = await userManager.IsInRoleAsync(kullanici, "Admin")
+                             || await userManager.IsInRoleAsync(kullanici, "Veteriner");
+
+        context.Items["McpUserId"] = kullanici.Id;
+        context.Items["McpTumVeriyiGorebilir"] = adminVeyaVetMi;
+    }
+
+    await next();
+});
+
 app.MapMcp("/mcp");
 app.Run();

@@ -12,7 +12,7 @@
         <strong>Çalışma Saatleri:</strong>
         @Model.BaslangicSaati.ToString(@"hh\:mm") - @Model.BitisSaati.ToString(@"hh\:mm")
     </p>
-    <p>
+    <p class="mb-0">
         <strong>Verebildiği Hizmetler:</strong>
         @(Model.Hizmetler.Count > 0
             ? string.Join(", ", Model.Hizmetler.Select(h => h.Ad))
@@ -20,4 +20,10 @@
     </p>
 </div>
 
-<a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+<div class="d-flex gap-2">
+    <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle / Hizmet Ata</a>
+    }
+</div>
